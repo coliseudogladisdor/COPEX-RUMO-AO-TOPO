@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Copex Rumo ao Topo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Rolagem vertical livre em todo o documento e webviews móveis */
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      height: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y pinch-zoom;
+      background: radial-gradient(circle at top, #0f172a 0%, #050811 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select {
+      position: relative;
+      z-index: 2;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Evita que elementos internos interceptem o toque/clique do botão */
+    button > *,
+    button span,
+    button div,
+    button svg,
+    button img {
+      pointer-events: none;
+    }
+
+    .card-box {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .opt-btn {
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .opt-btn.is-active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    }
+
+    .btn-amber:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .crest-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .crest-wrap img,
+    .crest-wrap svg.club-crest-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 2px;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .crest-badge-fb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-slide {
+      animation: fadeSlide 0.16s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white">
+  <!-- Banner compacto de notificação no topo -->
+  <div id="top-banner" class="fixed top-2.5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none hidden"></div>
+
+  <!-- Banner de diagnóstico caso ocorra algum erro de execução -->
+  <div id="diag-banner" class="hidden max-w-xl mx-auto mt-3 px-3.5">
+    <div class="rounded-2xl bg-amber-950/90 border border-amber-500/50 p-3 text-xs text-amber-100 flex items-center justify-between gap-2">
+      <span id="diag-text" class="break-words font-semibold"></span>
+      <button id="btn-dismiss-diag" type="button" data-action="dismiss-diag" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-extrabold shrink-0">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <!-- Container principal -->
+  <div id="app-root" class="w-full max-w-xl mx-auto px-3.5 pt-3 pb-24">
+    <div id="screen-create" class="space-y-4">
+      <div class="card-box rounded-3xl p-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-2xl shrink-0">
+            ⚽
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-black uppercase tracking-wider text-emerald-400 truncate">Copex Rumo ao Topo</p>
+            <p class="text-[11px] text-slate-400 truncate">Carreira de Futebolista • 17 aos 37 Anos</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-mute-init" type="button" data-action="toggle-audio-quick" class="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-sm" title="Som">
+            🔊
+          </button>
+          <button id="btn-open-settings-init" type="button" data-action="open-settings" class="px-3 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center gap-1.5 text-xs font-extrabold text-slate-200" title="Configurações">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">Configurações</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-box rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="text-center space-y-1">
+          <h1 class="text-xl sm:text-2xl font-black text-white">Criar Novo Jogador</h1>
+          <p class="text-xs text-slate-400">Configure seu atleta, escolha o país, a divisão e o clube inicial</p>
+        </div>
+
+        <!-- 1. Nome do Jogador -->
+        <div class="rounded-2xl bg-slate-900/90 border border-emerald-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="inp-player-name" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+              1. Nome do Jogador
+            </label>
+            <button id="btn-rand-name" type="button" data-action="rand-name" class="text-[11px] font-bold text-emerald-400 hover:underline px-2 py-1 rounded-lg bg-emerald-500/10">
+              🎲 Sortear Nome
+            </button>
+          </div>
+          <input
+            id="inp-player-name"
+            type="text"
+            maxlength="26"
+            value="Lucas Almeida"
+            placeholder="Digite o nome do jogador"
+            class="w-full rounded-2xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+
+        <!-- 2. Posição em Campo -->
+        <div class="space-y-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-300">2. Posição em Campo</p>
+          <div id="grid-pos" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="btn-pos-atacante" type="button" data-action="select-pos" data-value="Atacante" class="opt-btn is-active rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center">
+              <div class="text-base">⚡</div>
+              <div class="text-xs font-extrabold">Atacante</div>
+            </button>
+            <button id="btn-pos-meio" type="button" data-action="select-pos" data-value="Meio-Campo" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-slate-300">
+              <div class="text-base">🎯</div>
+              <div class="text-xs font-extrabold">Meio-Campo</div>
+            </button>
+            <button id="btn-pos-defensor" type="button" data-action="select-pos" data-value="Defensor" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-slate-300">
+              <div class="text-base">🛡️</div>
+              <div class="text-xs font-extrabold">Defensor</div>
+            </button>
+            <button id="btn-pos-goleiro" type="button" data-action="select-pos" data-value="Goleiro" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-slate-300">
+              <div class="text-base">🧤</div>
+              <div class="text-xs font-extrabold">Goleiro</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Nacionalidade -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-2">
+          <label for="sel-nationality" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            3. Nacionalidade
+          </label>
+          <select id="sel-nationality" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-emerald-400">
+            <option value="Brasil" selected>🇧🇷 Brasil</option>
+            <option value="Portugal">🇵🇹 Portugal</option>
+            <option value="Espanha">🇪🇸 Espanha</option>
+            <option value="Inglaterra">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</option>
+            <option value="Alemanha">🇩🇪 Alemanha</option>
+            <option value="Itália">🇮🇹 Itália</option>
+            <option value="França">🇫🇷 França</option>
+            <option value="Holanda">🇳🇱 Holanda</option>
+            <option value="Argentina">🇦🇷 Argentina</option>
+          </select>
+        </div>
+
+        <!-- 4. Liga Inicial -->
+        <div class="space-y-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-300">4. Liga Inicial</p>
+          <div id="grid-leagues" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="btn-lg-br" type="button" data-action="select-league" data-value="BR" class="opt-btn is-active rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold">🇧🇷 Brasil</button>
+            <button id="btn-lg-es" type="button" data-action="select-league" data-value="ES" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🇪🇸 Espanha</button>
+            <button id="btn-lg-gb" type="button" data-action="select-league" data-value="GB" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</button>
+            <button id="btn-lg-de" type="button" data-action="select-league" data-value="DE" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🇩🇪 Alemanha</button>
+            <button id="btn-lg-it" type="button" data-action="select-league" data-value="IT" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🇮🇹 Itália</button>
+            <button id="btn-lg-fr" type="button" data-action="select-league" data-value="FR" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🇫🇷 França</button>
+            <button id="btn-lg-nl" type="button" data-action="select-league" data-value="NL" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-center text-xs font-extrabold text-slate-300">🇳🇱 Holanda</button>
+          </div>
+        </div>
+
+        <!-- 5. Divisão Inicial -->
+        <div class="space-y-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-300">5. Divisão Inicial</p>
+          <div id="grid-tiers" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-tier-varzea" type="button" data-action="select-tier" data-value="varzea" class="opt-btn is-active rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-left">
+              <div class="text-xs font-extrabold text-white">🏘️ Bairro / Várzea</div>
+              <div class="text-[11px] text-slate-400">Futebol amador de raiz, bicho por jogo e subida gradual.</div>
+            </button>
+            <button id="btn-tier-base" type="button" data-action="select-tier" data-value="base" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-left text-slate-300">
+              <div class="text-xs font-extrabold text-white">🎓 Categorias de Base</div>
+              <div class="text-[11px] text-slate-400">Formação Sub-20/Sub-19 de grandes academias.</div>
+            </button>
+            <button id="btn-tier-inferior" type="button" data-action="select-tier" data-value="inferior" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-left text-slate-300">
+              <div class="text-xs font-extrabold text-white">⚔️ Divisões Inferiores</div>
+              <div class="text-[11px] text-slate-400">Campeonatos nacionais de acesso e luta pela subida.</div>
+            </button>
+            <button id="btn-tier-elite" type="button" data-action="select-tier" data-value="elite" class="opt-btn rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-left text-slate-300">
+              <div class="text-xs font-extrabold text-white">👑 Primeira Divisão / Elite</div>
+              <div class="text-[11px] text-slate-400">Topo nacional, torneio continental e Bola de Ouro.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Clubes isolados da divisão escolhida -->
+        <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p id="preview-tier-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+              Bairro / Várzea Brasil • Escolha o clube inicial
+            </p>
+            <span id="preview-tier-count" class="text-[11px] font-bold text-slate-400">8 clubes</span>
+          </div>
+          <div id="preview-clubs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <button id="btn-start-career" type="button" data-action="launch-career" class="w-full py-4 px-4 rounded-2xl btn-primary text-white font-black text-sm sm:text-base tracking-wide">
+          Começar Carreira aos 17 Anos →
+        </button>
+      </div>
+    </div>
+
+    <!-- Tela principal da carreira -->
+    <div id="screen-game" class="hidden space-y-4"></div>
+  </div>
+
+  <!-- Barra de navegação inferior -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-2">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5">
+      <button id="nav-tab-jogar" type="button" data-action="switch-tab" data-value="jogar" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-[11px] bg-emerald-500/15 text-emerald-400 font-extrabold border border-emerald-500/30">
+        <span class="text-base mb-0.5 leading-none">⚽</span>
+        <span>Jogar</span>
+      </button>
+      <button id="nav-tab-treino" type="button" data-action="switch-tab" data-value="treino" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-[11px] text-slate-400 font-bold">
+        <span class="text-base mb-0.5 leading-none">🏋️</span>
+        <span>Treino</span>
+      </button>
+      <button id="nav-tab-carreira" type="button" data-action="switch-tab" data-value="carreira" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-[11px] text-slate-400 font-bold">
+        <span class="text-base mb-0.5 leading-none">🏆</span>
+        <span>Carreira</span>
+      </button>
+      <button id="nav-tab-loja" type="button" data-action="switch-tab" data-value="loja" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-[11px] text-slate-400 font-bold">
+        <span class="text-base mb-0.5 leading-none">🛍️</span>
+        <span>Loja</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal de fim de temporada / aposentadoria aos 37 anos / configurações -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-3.5 overflow-y-auto"></div>
+
+  <script>
+    function showDiagnostic(message) {
+      try {
+        var banner = document.getElementById('diag-banner');
+        var textEl = document.getElementById('diag-text');
+        if (banner && textEl) {
+          textEl.textContent = String(message || 'Erro inesperado no script.');
+          banner.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    window.onerror = function (message, source, lineno) {
+      showDiagnostic(String(message) + (lineno ? ' (linha ' + lineno + ')' : ''));
+      return false;
+    };
+
+    try {
+      (function () {
+        'use strict';
+
+        // =====================================================================
+        // UTILITÁRIOS GERAIS
+        // =====================================================================
+        function esc(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function clamp(val, min, max) {
+          return Math.max(min, Math.min(max, val));
+        }
+
+        function randInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function fmtMoney(val) {
+          var n = Math.round(Number(val) || 0);
+          var sign = n < 0 ? '-' : '';
+          var abs = Math.abs(n);
+          if (abs >= 1000000) {
+            var mi = (abs / 1000000).toFixed(1).replace('.', ',');
+            if (mi.endsWith(',0')) mi = mi.slice(0, -2);
+            return sign + 'R$ ' + mi + ' mi';
+          }
+          if (abs >= 10000) {
+            var mil = (abs / 1000).toFixed(1).replace('.', ',');
+            if (mil.endsWith(',0')) mil = mil.slice(0, -2);
+            return sign + 'R$ ' + mil + ' mil';
+          }
+          return sign + 'R$ ' + abs.toLocaleString('pt-BR');
+        }
+
+        // =====================================================================
+        // BANNER COMPACTO DE NOTIFICAÇÃO NO TOPO
+        // =====================================================================
+        var bannerTimer = null;
+        function showBanner(text, tone) {
+          try {
+            var el = document.getElementById('top-banner');
+            if (!el) return;
+            var palette = 'bg-slate-900/95 border-slate-700 text-slate-100';
+            if (tone === 'success') palette = 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200';
+            else if (tone === 'warn') palette = 'bg-amber-950/95 border-amber-500/60 text-amber-200';
+            else if (tone === 'danger') palette = 'bg-rose-950/95 border-rose-500/60 text-rose-200';
+
+            el.innerHTML = '<div class="rounded-2xl border px-3.5 py-2 text-xs font-extrabold text-center shadow-xl ' + palette + '">' + esc(text) + '</div>';
+            el.classList.remove('hidden');
+
+            if (bannerTimer) clearTimeout(bannerTimer);
+            bannerTimer = setTimeout(function () {
+              el.classList.add('hidden');
+            }, 2400);
+          } catch (err) {}
+        }
+
+        // =====================================================================
+        // CONFIGURAÇÕES PERSISTENTES + EFEITOS SONOROS VIA WEB AUDIO API
+        // (SEM MÚSICA DE FUNDO)
+        // =====================================================================
+        var STORAGE_SETTINGS_KEY = 'copex_rumo_topo_settings_v1';
+
+        function loadAudioSettings() {
+          var defaults = {
+            sfxEnabled: true,
+            volume: 0.55
+          };
+          try {
+            if (window.localStorage) {
+              var raw = window.localStorage.getItem(STORAGE_SETTINGS_KEY);
+              if (raw) {
+                var parsed = JSON.parse(raw);
+                if (typeof parsed.sfxEnabled === 'boolean') defaults.sfxEnabled = parsed.sfxEnabled;
+                if (typeof parsed.volume === 'number' && !isNaN(parsed.volume)) {
+                  defaults.volume = clamp(parsed.volume, 0, 1);
+                }
+              }
+            }
+          } catch (e) {}
+          return defaults;
+        }
+
+        var audioSettings = loadAudioSettings();
+
+        function saveAudioSettings() {
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(audioSettings));
+            }
+          } catch (e) {}
+        }
+
+        var SFX = (function () {
+          var ctx = null;
+          var masterGain = null;
+          var sfxBus = null;
+
+          function ensureContext(userInitiated) {
+            try {
+              if (!ctx) {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                ctx = new AudioCtx();
+
+                masterGain = ctx.createGain();
+                masterGain.gain.setValueAtTime(clamp(Number(audioSettings.volume) || 0.55, 0, 1), ctx.currentTime);
+                masterGain.connect(ctx.destination);
+
+                sfxBus = ctx.createGain();
+                sfxBus.gain.setValueAtTime(audioSettings.sfxEnabled ? 0.55 : 0.0001, ctx.currentTime);
+                sfxBus.connect(masterGain);
+              }
+
+              applyVolumes();
+
+              if (userInitiated && ctx && ctx.state === 'suspended') {
+                ctx.resume().catch(function () {});
+              }
+              return ctx;
+            } catch (e) {
+              return null;
+            }
+          }
+
+          function applyVolumes() {
+            if (!ctx || !masterGain || !sfxBus) return;
+            try {
+              var now = ctx.currentTime;
+              var vol = clamp(Number(audioSettings.volume), 0, 1);
+              masterGain.gain.setTargetAtTime(vol, now, 0.03);
+              sfxBus.gain.setTargetAtTime(audioSettings.sfxEnabled ? 0.55 : 0.0001, now, 0.02);
+            } catch (e) {}
+          }
+
+          function unlockSfx() {
+            ensureContext(true);
+          }
+
+          function playSfxTone(freq, dur, type, startOffset, vol, slideToFreq) {
+            if (!audioSettings.sfxEnabled || Number(audioSettings.volume) <= 0.001) return;
+            var c = ensureContext(true);
+            if (!c || !sfxBus) return;
+            try {
+              var now = c.currentTime + (startOffset || 0);
+              var osc = c.createOscillator();
+              var gain = c.createGain();
+              osc.type = type || 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              if (slideToFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideToFreq, now + dur);
+              }
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(vol || 0.09, now + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+              osc.connect(gain);
+              gain.connect(sfxBus);
+              osc.start(now);
+              osc.stop(now + dur + 0.015);
+            } catch (err) {}
+          }
+
+          return {
+            unlock: unlockSfx,
+            syncVolumes: function () {
+              applyVolumes();
+              saveAudioSettings();
+              syncAudioButtons();
+            },
+            isAnySoundOn: function () {
+              return Boolean(audioSettings.volume > 0 && audioSettings.sfxEnabled);
+            },
+            toggleQuickMute: function () {
+              var currentlyOn = this.isAnySoundOn();
+              if (currentlyOn) {
+                audioSettings.sfxEnabled = false;
+              } else {
+                audioSettings.sfxEnabled = true;
+                if (audioSettings.volume <= 0.02) audioSettings.volume = 0.55;
+              }
+              this.syncVolumes();
+              return !this.isAnySoundOn();
+            },
+            playSound: function (kind) {
+              if (kind === 'click') {
+                playSfxTone(1520, 0.032, 'sine', 0, 0.075, 1880);
+              } else if (kind === 'train') {
+                playSfxTone(987.77, 0.055, 'triangle', 0, 0.09, 1318.51);
+                playSfxTone(1318.51, 0.07, 'sine', 0.055, 0.09, 1567.98);
+              } else if (kind === 'rest') {
+                playSfxTone(1046.5, 0.08, 'sine', 0, 0.08);
+                playSfxTone(1318.51, 0.11, 'sine', 0.075, 0.08);
+              } else if (kind === 'transfer') {
+                playSfxTone(1174.66, 0.065, 'triangle', 0, 0.09);
+                playSfxTone(1567.98, 0.10, 'triangle', 0.065, 0.09);
+              } else if (kind === 'reject') {
+                playSfxTone(520, 0.075, 'triangle', 0, 0.08, 360);
+              } else if (kind === 'whistle') {
+                playSfxTone(2720, 0.11, 'sine', 0, 0.095);
+                playSfxTone(2920, 0.15, 'sine', 0.13, 0.095);
+              } else if (kind === 'goal') {
+                playSfxTone(1046.5, 0.085, 'triangle', 0, 0.11);
+                playSfxTone(1318.51, 0.085, 'triangle', 0.085, 0.11);
+                playSfxTone(1567.98, 0.10, 'triangle', 0.17, 0.12);
+                playSfxTone(2093.0, 0.24, 'triangle', 0.27, 0.13);
+              } else if (kind === 'trophy') {
+                playSfxTone(1046.5, 0.09, 'sine', 0, 0.11);
+                playSfxTone(1318.51, 0.09, 'sine', 0.09, 0.11);
+                playSfxTone(1567.98, 0.09, 'sine', 0.18, 0.11);
+                playSfxTone(2093.0, 0.28, 'triangle', 0.27, 0.13);
+              } else if (kind === 'warn') {
+                playSfxTone(420, 0.11, 'sawtooth', 0, 0.075);
+              }
+            },
+            click: function () { this.playSound('click'); },
+            train: function () { this.playSound('train'); },
+            rest: function () { this.playSound('rest'); },
+            transfer: function () { this.playSound('transfer'); },
+            reject: function () { this.playSound('reject'); },
+            whistle: function () { this.playSound('whistle'); },
+            goal: function () { this.playSound('goal'); },
+            trophy: function () { this.playSound('trophy'); },
+            warn: function () { this.playSound('warn'); }
+          };
+        })();
+
+        function syncAudioButtons() {
+          var muted = !SFX.isAnySoundOn();
+          var initBtn = document.getElementById('btn-mute-init');
+          if (initBtn) initBtn.textContent = muted ? '🔇' : '🔊';
+          var gameBtn = document.getElementById('btn-mute-game');
+          if (gameBtn) gameBtn.textContent = muted ? '🔇' : '🔊';
+        }
+
+        // =====================================================================
+        // EMBLEMAS SVG VETORIAIS + URLS OFICIAIS COM FALLBACKS AUTOMÁTICOS
+        // =====================================================================
+        var CUSTOM_SVGS = {
+          br_remo: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Remo">' +
+            '<path d="M22 18 H44 C48 12 72 12 76 18 H98 V56 C98 84 78 102 60 110 C42 102 22 84 22 56 Z" fill="#0b1324" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>' +
+            '<path d="M28 23 H46 C50 18 70 18 74 23 H92 V55 C92 79 75 95 60 103 C45 95 28 79 28 55 Z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M36 62 C36 44 50 34 66 36 C74 37 80 42 82 48 L72 52 C70 47 66 45 61 45 C52 45 46 52 46 62 C46 72 52 78 61 78 C67 78 71 75 74 70 L83 75 C79 83 71 88 61 88 C46 88 36 77 36 62 Z" fill="#ffffff"/>' +
+            '<path d="M47 31 H66 C76 31 82 37 82 46 C82 53 78 58 71 60 L84 85 H71 L60 62 H56 V85 H47 Z M56 40 V54 H65 C69 54 72 51 72 47 C72 43 69 40 65 40 Z" fill="#ffffff" stroke="#0b1324" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M46 62 C46 54 51 48 58 46 L59 55 C56 56 55 59 55 62 C55 66 57 69 60 70 L57 79 C50 77 46 70 46 62 Z" fill="#0b1324"/>' +
+          '</svg>',
+
+          br_paysandu: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Paysandu">' +
+            '<polygon points="60,8 63,15 71,15 65,20 67,27 60,23 53,27 55,20 49,15 57,15" fill="#facc15"/>' +
+            '<polygon points="28,15 30,20 35,20 31,23 32,28 28,25 24,28 25,23 21,20 26,20" fill="#cbd5e1"/>' +
+            '<polygon points="92,15 94,20 99,20 95,23 96,28 92,25 88,28 89,23 85,20 90,20" fill="#cbd5e1"/>' +
+            '<path d="M20 32 H100 L93 74 C89 92 75 104 60 113 C45 104 31 92 27 74 Z" fill="#2563eb" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
+            '<line x1="40" y1="34" x2="36" y2="88" stroke="#ffffff" stroke-width="3.2"/>' +
+            '<line x1="80" y1="34" x2="84" y2="88" stroke="#ffffff" stroke-width="3.2"/>' +
+            '<line x1="25" y1="58" x2="95" y2="58" stroke="#ffffff" stroke-width="2.5"/>' +
+            '<text x="29" y="51" fill="#ffffff" font-size="14" font-weight="900" font-family="Inter, sans-serif" transform="rotate(-14 29 51)">P</text>' +
+            '<text x="54" y="51" fill="#ffffff" font-size="15" font-weight="900" font-family="Inter, sans-serif">S</text>' +
+            '<text x="79" y="51" fill="#ffffff" font-size="14" font-weight="900" font-family="Inter, sans-serif" transform="rotate(14 79 51)">C</text>' +
+            '<path d="M55 63 H65 L63 82 L73 91 L67 95 L59 88 L54 94 L49 90 L56 80 Z" fill="#ffffff"/>' +
+            '<path d="M54 70 C44 64 34 65 28 70 C36 70 45 72 54 75 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M66 70 C76 64 86 65 92 70 C84 70 75 72 66 75 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>' +
+          '</svg>',
+
+          br_nautico: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Náutico">' +
+            '<circle cx="60" cy="60" r="52" fill="#ffffff" stroke="#dc2626" stroke-width="6"/>' +
+            '<circle cx="60" cy="60" r="46" fill="none" stroke="#dc2626" stroke-width="2"/>' +
+            '<polygon points="44,18 45.5,22 50,22 46.5,24.5 48,29 44,26.3 40,29 41.5,24.5 38,22 42.5,22" fill="#dc2626"/>' +
+            '<polygon points="55,15 56.5,19 61,19 57.5,21.5 59,26 55,23.3 51,26 52.5,21.5 49,19 53.5,19" fill="#dc2626"/>' +
+            '<polygon points="66,15 67.5,19 72,19 68.5,21.5 70,26 66,23.3 62,26 63.5,21.5 60,19 64.5,19" fill="#dc2626"/>' +
+            '<polygon points="77,19 78.5,23 83,23 79.5,25.5 81,30 77,27.3 73,30 74.5,25.5 71,23 75.5,23" fill="#dc2626"/>' +
+            '<line x1="25" y1="36" x2="56" y2="67" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<line x1="56" y1="36" x2="25" y2="67" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<circle cx="40" cy="36" r="6.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>' +
+            '<text x="16" y="57" fill="#dc2626" font-size="13" font-weight="900" font-family="serif">C</text>' +
+            '<text x="51" y="57" fill="#dc2626" font-size="13" font-weight="900" font-family="serif">C</text>' +
+            '<text x="34" y="75" fill="#dc2626" font-size="13" font-weight="900" font-family="serif">N</text>' +
+            '<path d="M62 34 C72 30 84 36 96 33 L95 43 C84 46 72 40 62 44 Z" fill="#dc2626"/>' +
+            '<path d="M62 48 C72 44 84 50 96 47 L95 57 C84 60 72 54 62 58 Z" fill="#dc2626"/>' +
+            '<path d="M62 62 C72 58 84 64 96 61 L95 71 C84 74 72 68 62 72 Z" fill="#dc2626"/>' +
+            '<path d="M22 82 C44 82 68 78 96 74 L92 92 C72 103 48 103 28 92 Z" fill="#dc2626"/>' +
+            '<text x="45" y="91" fill="#ffffff" font-size="12" font-weight="900" font-family="serif">1901</text>' +
+            '<polygon points="60,94 61.5,98 66,98 62.5,100.5 64,105 60,102.3 56,105 57.5,100.5 54,98 58.5,98" fill="#ffffff"/>' +
+          '</svg>',
+
+          br_figueirense: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Figueirense">' +
+            '<defs><clipPath id="figShield"><path d="M20 16 H100 C100 66 86 94 60 108 C34 94 20 66 20 16 Z"/></clipPath></defs>' +
+            '<g clip-path="url(#figShield)">' +
+              '<rect x="10" y="10" width="100" height="105" fill="#ffffff"/>' +
+              '<polygon points="10,10 34,10 10,34" fill="#111827"/>' +
+              '<polygon points="48,10 72,10 10,72" fill="#111827"/>' +
+              '<polygon points="86,10 110,10 10,110" fill="#111827"/>' +
+              '<polygon points="110,32 110,56 34,115 10,115" fill="#111827"/>' +
+              '<polygon points="110,70 110,94 72,115 48,115" fill="#111827"/>' +
+              '<circle cx="62" cy="60" r="24" fill="#ffffff" stroke="#111827" stroke-width="3.5"/>' +
+              '<rect x="60" y="62" width="4" height="16" fill="#16a34a"/>' +
+              '<circle cx="62" cy="54" r="11" fill="#16a34a"/>' +
+              '<circle cx="54" cy="58" r="8" fill="#16a34a"/>' +
+              '<circle cx="70" cy="58" r="8" fill="#16a34a"/>' +
+              '<path d="M28 70 Q62 56 94 42 L90 55 Q62 68 32 82 Z" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>' +
+              '<text x="41" y="71" fill="#111827" font-size="13" font-weight="900" font-family="serif" transform="rotate(-24 41 71)">F F C</text>' +
+            '</g>' +
+            '<path d="M20 16 H100 C100 66 86 94 60 108 C34 94 20 66 20 16 Z" fill="none" stroke="#111827" stroke-width="4.5" stroke-linejoin="round"/>' +
+          '</svg>',
+
+          br_abc: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="ABC-RN">' +
+            '<polygon points="60,5 63.5,13 72,13 65.2,18 67.8,26 60,21.2 52.2,26 54.8,18 48,13 56.5,13" fill="#facc15"/>' +
+            '<path d="M20 26 H100 C100 72 86 96 60 112 C34 96 20 72 20 26 Z" fill="#0f172a" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>' +
+            '<path d="M25 30 H95 C95 70 82 92 60 106 C38 92 25 70 25 30 Z" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<polygon points="33,36 34.2,39 37.5,39 34.8,41 35.8,44 33,42.2 30.2,44 31.2,41 28.5,39 31.8,39" fill="#facc15"/>' +
+            '<polygon points="43,36 44.2,39 47.5,39 44.8,41 45.8,44 43,42.2 40.2,44 41.2,41 38.5,39 41.8,39" fill="#facc15"/>' +
+            '<polygon points="53,36 54.2,39 57.5,39 54.8,41 55.8,44 53,42.2 50.2,44 51.2,41 48.5,39 51.8,39" fill="#facc15"/>' +
+            '<polygon points="63,36 64.2,39 67.5,39 64.8,41 65.8,44 63,42.2 60.2,44 61.2,41 58.5,39 61.8,39" fill="#facc15"/>' +
+            '<polygon points="23,78 L96,34 L100,43 L27,88 Z" fill="#ffffff"/>' +
+            '<text x="34" y="80" fill="#0f172a" font-size="11.5" font-weight="900" font-family="Inter, sans-serif" transform="rotate(-31 34 80)">ABC F.C.</text>' +
+            '<polygon points="73,75 75,80 80.5,80 76,83.2 77.7,88.5 73,85.2 68.3,88.5 70,83.2 65.5,80 71,80" fill="#facc15"/>' +
+          '</svg>',
+
+          br_volta_redonda: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Volta Redonda">' +
+            '<polygon points="40,10 42.5,16 49,16 43.8,20 45.8,26 40,22.3 34.2,26 36.2,20 31,16 37.5,16" fill="#facc15"/>' +
+            '<polygon points="80,10 82.5,16 89,16 83.8,20 85.8,26 80,22.3 74.2,26 76.2,20 71,16 77.5,16" fill="#facc15"/>' +
+            '<path d="M24 28 H96 V66 C96 89 80 103 60 112 C40 103 24 89 24 66 Z" fill="#090d16" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>' +
+            '<text x="60" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" font-family="Inter, sans-serif">VRFC</text>' +
+            '<g stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
+              '<polyline points="60,72 50,58 44,60 40,54"/>' +
+              '<polyline points="60,72 44,67 38,71 33,67"/>' +
+              '<polyline points="60,72 45,79 38,78 34,84"/>' +
+              '<polyline points="60,72 52,88 46,90 44,96"/>' +
+              '<polyline points="60,72 70,58 76,60 80,54"/>' +
+              '<polyline points="60,72 76,67 82,71 87,67"/>' +
+              '<polyline points="60,72 75,79 82,78 86,84"/>' +
+              '<polyline points="60,72 68,88 74,90 76,96"/>' +
+            '</g>' +
+            '<circle cx="60" cy="72" r="3.5" fill="#facc15"/>' +
+          '</svg>',
+
+          br_athletic_mg: '<svg class="club-crest-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Athletic-MG">' +
+            '<defs><clipPath id="athCircle"><circle cx="60" cy="60" r="46"/></clipPath></defs>' +
+            '<circle cx="60" cy="60" r="51" fill="#090d16" stroke="#ffffff" stroke-width="4.5"/>' +
+            '<g clip-path="url(#athCircle)">' +
+              '<rect x="12" y="12" width="96" height="96" fill="#090d16"/>' +
+              '<rect x="60" y="24" width="48" height="9" fill="#ffffff"/>' +
+              '<rect x="60" y="42" width="48" height="9" fill="#ffffff"/>' +
+              '<rect x="12" y="60" width="96" height="9" fill="#ffffff"/>' +
+              '<rect x="12" y="78" width="96" height="9" fill="#ffffff"/>' +
+              '<rect x="12" y="96" width="96" height="9" fill="#ffffff"/>' +
+              '<rect x="14" y="14" width="46" height="46" fill="#ffffff"/>' +
+              '<text x="37" y="47" text-anchor="middle" fill="#090d16" font-size="28" font-weight="900" font-family="Inter, sans-serif">AC</text>' +
+            '</g>' +
+            '<circle cx="60" cy="60" r="46" fill="none" stroke="#ffffff" stroke-width="3"/>' +
+          '</svg>'
+        };
+
+        var CREST_URLS = {
+          br_flamengo: ['https://a.espncdn.com/i/teamlogos/soccer/500/819.png', 'https://www.thesportsdb.com/images/media/team/badge/134299.png'],
+          br_palmeiras: ['https://a.espncdn.com/i/teamlogos/soccer/500/2029.png', 'https://www.thesportsdb.com/images/media/team/badge/134301.png'],
+          br_botafogo: ['https://a.espncdn.com/i/teamlogos/soccer/500/6086.png', 'https://www.thesportsdb.com/images/media/team/badge/134305.png'],
+          br_atletico_mg: ['https://a.espncdn.com/i/teamlogos/soccer/500/7632.png', 'https://www.thesportsdb.com/images/media/team/badge/134303.png'],
+          br_sao_paulo: ['https://a.espncdn.com/i/teamlogos/soccer/500/2026.png', 'https://www.thesportsdb.com/images/media/team/badge/134302.png'],
+          br_corinthians: ['https://a.espncdn.com/i/teamlogos/soccer/500/874.png', 'https://www.thesportsdb.com/images/media/team/badge/134300.png'],
+          br_fluminense: ['https://a.espncdn.com/i/teamlogos/soccer/500/3445.png', 'https://www.thesportsdb.com/images/media/team/badge/134304.png'],
+          br_internacional: ['https://a.espncdn.com/i/teamlogos/soccer/500/1936.png', 'https://www.thesportsdb.com/images/media/team/badge/134306.png'],
+          br_botafogo_pb: ['https://a.espncdn.com/i/teamlogos/soccer/500/6087.png'],
+          es_real_madrid: ['https://a.espncdn.com/i/teamlogos/soccer/500/86.png', 'https://www.thesportsdb.com/images/media/team/badge/vwvryr1473502272.png'],
+          es_barcelona: ['https://a.espncdn.com/i/teamlogos/soccer/500/83.png', 'https://www.thesportsdb.com/images/media/team/badge/xqtvtp1473538053.png'],
+          es_atletico_madrid: ['https://a.espncdn.com/i/teamlogos/soccer/500/1068.png', 'https://www.thesportsdb.com/images/media/team/badge/133738.png'],
+          es_real_sociedad: ['https://a.espncdn.com/i/teamlogos/soccer/500/89.png'],
+          es_athletic_bilbao: ['https://a.espncdn.com/i/teamlogos/soccer/500/93.png'],
+          es_villarreal: ['https://a.espncdn.com/i/teamlogos/soccer/500/102.png'],
+          es_real_betis: ['https://a.espncdn.com/i/teamlogos/soccer/500/244.png'],
+          es_sevilla: ['https://a.espncdn.com/i/teamlogos/soccer/500/243.png'],
+          es_gijon: ['https://a.espncdn.com/i/teamlogos/soccer/500/95.png'],
+          es_zaragoza: ['https://a.espncdn.com/i/teamlogos/soccer/500/99.png'],
+          es_tenerife: ['https://a.espncdn.com/i/teamlogos/soccer/500/96.png'],
+          es_levante: ['https://a.espncdn.com/i/teamlogos/soccer/500/1538.png'],
+          es_granada: ['https://a.espncdn.com/i/teamlogos/soccer/500/3747.png'],
+          es_elche: ['https://a.espncdn.com/i/teamlogos/soccer/500/3751.png'],
+          es_oviedo: ['https://a.espncdn.com/i/teamlogos/soccer/500/97.png'],
+          es_depor: ['https://a.espncdn.com/i/teamlogos/soccer/500/88.png'],
+          gb_man_city: ['https://a.espncdn.com/i/teamlogos/soccer/500/382.png', 'https://www.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png'],
+          gb_liverpool: ['https://a.espncdn.com/i/teamlogos/soccer/500/364.png', 'https://www.thesportsdb.com/images/media/team/badge/wywyty1448813361.png'],
+          gb_arsenal: ['https://a.espncdn.com/i/teamlogos/soccer/500/359.png', 'https://www.thesportsdb.com/images/media/team/badge/uywptv1473503453.png'],
+          gb_chelsea: ['https://a.espncdn.com/i/teamlogos/soccer/500/363.png', 'https://www.thesportsdb.com/images/media/team/badge/133610.png'],
+          gb_man_united: ['https://a.espncdn.com/i/teamlogos/soccer/500/360.png', 'https://www.thesportsdb.com/images/media/team/badge/xzqdr11448033638.png'],
+          gb_tottenham: ['https://a.espncdn.com/i/teamlogos/soccer/500/367.png'],
+          gb_newcastle: ['https://a.espncdn.com/i/teamlogos/soccer/500/361.png'],
+          gb_aston_villa: ['https://a.espncdn.com/i/teamlogos/soccer/500/362.png'],
+          gb_leeds: ['https://a.espncdn.com/i/teamlogos/soccer/500/357.png'],
+          gb_sheffield_utd: ['https://a.espncdn.com/i/teamlogos/soccer/500/398.png'],
+          gb_burnley: ['https://a.espncdn.com/i/teamlogos/soccer/500/379.png'],
+          gb_west_brom: ['https://a.espncdn.com/i/teamlogos/soccer/500/383.png'],
+          gb_middlesbrough: ['https://a.espncdn.com/i/teamlogos/soccer/500/369.png'],
+          gb_sunderland: ['https://a.espncdn.com/i/teamlogos/soccer/500/366.png'],
+          gb_norwich: ['https://a.espncdn.com/i/teamlogos/soccer/500/381.png'],
+          gb_watford: ['https://a.espncdn.com/i/teamlogos/soccer/500/395.png'],
+          de_bayern: ['https://a.espncdn.com/i/teamlogos/soccer/500/132.png', 'https://www.thesportsdb.com/images/media/team/badge/vwpvtp1473502963.png'],
+          de_leverkusen: ['https://a.espncdn.com/i/teamlogos/soccer/500/131.png'],
+          de_dortmund: ['https://a.espncdn.com/i/teamlogos/soccer/500/124.png', 'https://www.thesportsdb.com/images/media/team/badge/tqo80p1467462683.png'],
+          de_leipzig: ['https://a.espncdn.com/i/teamlogos/soccer/500/11420.png'],
+          de_stuttgart: ['https://a.espncdn.com/i/teamlogos/soccer/500/134.png'],
+          de_frankfurt: ['https://a.espncdn.com/i/teamlogos/soccer/500/125.png'],
+          de_wolfsburg: ['https://a.espncdn.com/i/teamlogos/soccer/500/138.png'],
+          de_freiburg: ['https://a.espncdn.com/i/teamlogos/soccer/500/126.png'],
+          de_hsv: ['https://a.espncdn.com/i/teamlogos/soccer/500/127.png'],
+          de_koln: ['https://a.espncdn.com/i/teamlogos/soccer/500/122.png'],
+          de_schalke: ['https://a.espncdn.com/i/teamlogos/soccer/500/133.png'],
+          de_hertha: ['https://a.espncdn.com/i/teamlogos/soccer/500/129.png'],
+          de_fortuna: ['https://a.espncdn.com/i/teamlogos/soccer/500/9707.png'],
+          de_hannover: ['https://a.espncdn.com/i/teamlogos/soccer/500/2428.png'],
+          de_nurnberg: ['https://a.espncdn.com/i/teamlogos/soccer/500/269.png'],
+          de_kaiserslautern: ['https://a.espncdn.com/i/teamlogos/soccer/500/130.png'],
+          it_inter: ['https://a.espncdn.com/i/teamlogos/soccer/500/110.png', 'https://www.thesportsdb.com/images/media/team/badge/ryppwq1473503080.png'],
+          it_milan: ['https://a.espncdn.com/i/teamlogos/soccer/500/103.png', 'https://www.thesportsdb.com/images/media/team/badge/trpxrw1473503179.png'],
+          it_juventus: ['https://a.espncdn.com/i/teamlogos/soccer/500/111.png', 'https://www.thesportsdb.com/images/media/team/badge/uxuyqp1473503048.png'],
+          it_napoli: ['https://a.espncdn.com/i/teamlogos/soccer/500/114.png'],
+          it_atalanta: ['https://a.espncdn.com/i/teamlogos/soccer/500/105.png'],
+          it_roma: ['https://a.espncdn.com/i/teamlogos/soccer/500/104.png'],
+          it_lazio: ['https://a.espncdn.com/i/teamlogos/soccer/500/112.png'],
+          it_fiorentina: ['https://a.espncdn.com/i/teamlogos/soccer/500/109.png'],
+          it_sassuolo: ['https://a.espncdn.com/i/teamlogos/soccer/500/3997.png'],
+          it_palermo: ['https://a.espncdn.com/i/teamlogos/soccer/500/115.png'],
+          it_sampdoria: ['https://a.espncdn.com/i/teamlogos/soccer/500/121.png'],
+          it_cremonese: ['https://a.espncdn.com/i/teamlogos/soccer/500/4050.png'],
+          it_bari: ['https://a.espncdn.com/i/teamlogos/soccer/500/106.png'],
+          it_brescia: ['https://a.espncdn.com/i/teamlogos/soccer/500/108.png'],
+          it_spezia: ['https://a.espncdn.com/i/teamlogos/soccer/500/4056.png'],
+          it_pisa: ['https://a.espncdn.com/i/teamlogos/soccer/500/3956.png'],
+          fr_psg: ['https://a.espncdn.com/i/teamlogos/soccer/500/160.png', 'https://www.thesportsdb.com/images/media/team/badge/rwvuxx1473503307.png'],
+          fr_monaco: ['https://a.espncdn.com/i/teamlogos/soccer/500/174.png'],
+          fr_marseille: ['https://a.espncdn.com/i/teamlogos/soccer/500/176.png'],
+          fr_lille: ['https://a.espncdn.com/i/teamlogos/soccer/500/166.png'],
+          fr_lyon: ['https://a.espncdn.com/i/teamlogos/soccer/500/167.png'],
+          fr_nice: ['https://a.espncdn.com/i/teamlogos/soccer/500/2502.png'],
+          fr_lens: ['https://a.espncdn.com/i/teamlogos/soccer/500/175.png'],
+          fr_rennes: ['https://a.espncdn.com/i/teamlogos/soccer/500/169.png'],
+          fr_metz: ['https://a.espncdn.com/i/teamlogos/soccer/500/177.png'],
+          fr_lorient: ['https://a.espncdn.com/i/teamlogos/soccer/500/273.png'],
+          fr_paris_fc: ['https://a.espncdn.com/i/teamlogos/soccer/500/6851.png'],
+          fr_caen: ['https://a.espncdn.com/i/teamlogos/soccer/500/3407.png'],
+          fr_guingamp: ['https://a.espncdn.com/i/teamlogos/soccer/500/172.png'],
+          fr_bastia: ['https://a.espncdn.com/i/teamlogos/soccer/500/162.png'],
+          fr_troyes: ['https://a.espncdn.com/i/teamlogos/soccer/500/179.png'],
+          fr_bordeaux: ['https://a.espncdn.com/i/teamlogos/soccer/500/159.png'],
+          nl_psv: ['https://a.espncdn.com/i/teamlogos/soccer/500/148.png'],
+          nl_ajax: ['https://a.espncdn.com/i/teamlogos/soccer/500/139.png', 'https://www.thesportsdb.com/images/media/team/badge/vwpvyy1473502235.png'],
+          nl_feyenoord: ['https://a.espncdn.com/i/teamlogos/soccer/500/142.png'],
+          nl_az: ['https://a.espncdn.com/i/teamlogos/soccer/500/140.png'],
+          nl_twente: ['https://a.espncdn.com/i/teamlogos/soccer/500/152.png'],
+          nl_utrecht: ['https://a.espncdn.com/i/teamlogos/soccer/500/153.png'],
+          nl_groningen: ['https://a.espncdn.com/i/teamlogos/soccer/500/144.png'],
+          nl_heerenveen: ['https://a.espncdn.com/i/teamlogos/soccer/500/146.png'],
+          nl_cambuur: ['https://a.espncdn.com/i/teamlogos/soccer/500/3735.png'],
+          nl_ado: ['https://a.espncdn.com/i/teamlogos/soccer/500/141.png'],
+          nl_roda: ['https://a.espncdn.com/i/teamlogos/soccer/500/150.png'],
+          nl_de_graafschap: ['https://a.espncdn.com/i/teamlogos/soccer/500/143.png'],
+          nl_volendam: ['https://a.espncdn.com/i/teamlogos/soccer/500/2714.png'],
+          nl_excelsior: ['https://a.espncdn.com/i/teamlogos/soccer/500/2565.png'],
+          nl_vvv: ['https://a.espncdn.com/i/teamlogos/soccer/500/3734.png'],
+          nl_emmen: ['https://a.espncdn.com/i/teamlogos/soccer/500/3736.png']
+        };
+
+        function buildSvgEmblemFallback(club) {
+          var c1 = esc(club.c1 || '#10b981');
+          var c2 = esc(club.c2 || '#0f172a');
+          var sigla = esc((club.sigla || club.nome || 'CLB').slice(0, 3).toUpperCase());
+          return (
+            '<div class="crest-badge-fb">' +
+              '<svg class="club-crest-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="g_' + sigla + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+                '<path d="M14 10 H66 V38 C66 58 54 68 40 74 C26 68 14 58 14 38 Z" fill="url(#g_' + sigla + ')" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>' +
+                '<text x="40" y="45" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900" font-family="Inter, sans-serif">' + sigla + '</text>' +
+              '</svg>' +
+            '</div>'
+          );
+        }
+
+        window.__onCrestImgFail = function (imgEl) {
+          if (!imgEl) return;
+          try {
+            var raw = imgEl.getAttribute('data-urls');
+            var list = raw ? JSON.parse(decodeURIComponent(raw)) : [];
+            var next = (Number(imgEl.getAttribute('data-idx')) || 0) + 1;
+            if (next < list.length) {
+              imgEl.setAttribute('data-idx', String(next));
+              imgEl.src = list[next];
+              return;
+            }
+          } catch (err) {}
+          imgEl.style.display = 'none';
+          var fbBox = imgEl.nextElementSibling;
+          if (fbBox) fbBox.classList.remove('hidden');
+        };
+
+        function renderCrest(club, sizeCls) {
+          var sz = sizeCls || 'w-10 h-10';
+          var cid = club.clubeId || club.id || '';
+
+          if (CUSTOM_SVGS[cid]) {
+            return (
+              '<span class="crest-wrap ' + sz + '">' +
+                CUSTOM_SVGS[cid] +
+              '</span>'
+            );
+          }
+
+          var urls = CREST_URLS[cid] || [];
+          var hasUrl = urls.length > 0;
+          var encoded = encodeURIComponent(JSON.stringify(urls));
+
+          return (
+            '<span class="crest-wrap ' + sz + '">' +
+              (hasUrl
+                ? '<img src="' + esc(urls[0]) + '" alt="' + esc(club.nome || '') + '" loading="lazy" referrerpolicy="no-referrer" data-urls="' + encoded + '" data-idx="0" onerror="window.__onCrestImgFail(this)" />'
+                : '') +
+              '<span class="crest-badge-fb ' + (hasUrl ? 'hidden' : '') + '">' + buildSvgEmblemFallback(club) + '</span>' +
+            '</span>'
+          );
+        }
+
+        // =====================================================================
+        // 7 LIGAS E DIVISÕES ESTRITAMENTE ISOLADAS
+        // =====================================================================
+        var WORLD_LEAGUES = {
+          BR: {
+            id: 'BR',
+            nome: 'Brasil',
+            bandeira: '🇧🇷',
+            copa: 'Copa do Brasil',
+            continental: 'Copa Libertadores',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Brasil',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Taça Nacional da Várzea',
+                premio: 45000,
+                salarioBase: 650,
+                clubes: [
+                  { id: 'br_vz_1', nome: 'Unidos da Vila FC', sigla: 'UVL', ovr: 55, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_vz_2', nome: 'Estrela do Bairro', sigla: 'EDB', ovr: 55, c1: '#eab308', c2: '#1e3a8a' },
+                  { id: 'br_vz_3', nome: 'Real Periferia', sigla: 'RPF', ovr: 54, c1: '#16a34a', c2: '#052e16' },
+                  { id: 'br_vz_4', nome: 'Atlético Várzea', sigla: 'ATV', ovr: 56, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'br_vz_5', nome: 'Esporte Clube Morro', sigla: 'ECM', ovr: 55, c1: '#ea580c', c2: '#111827' },
+                  { id: 'br_vz_6', nome: 'Juventude da Praça', sigla: 'JDP', ovr: 54, c1: '#7c3aed', c2: '#1e1b4b' },
+                  { id: 'br_vz_7', nome: 'Independente Zona Sul', sigla: 'IZS', ovr: 56, c1: '#be123c', c2: '#111827' },
+                  { id: 'br_vz_8', nome: 'Vila Nova Amador', sigla: 'VNA', ovr: 55, c1: '#15803d', c2: '#eab308' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Brasil',
+                nivel: 2,
+                elite: false,
+                trofeu: 'Campeonato Brasileiro Sub-20',
+                premio: 85000,
+                salarioBase: 1400,
+                clubes: [
+                  { id: 'br_bs_1', nome: 'Crias da Gávea U20', sigla: 'CGV', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_bs_2', nome: 'Academia Barra Funda U20', sigla: 'ABF', ovr: 62, c1: '#15803d', c2: '#052e16' },
+                  { id: 'br_bs_3', nome: 'Base de Cotia U20', sigla: 'BC2', ovr: 61, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_bs_4', nome: 'Meninos da Vila U20', sigla: 'MV2', ovr: 61, c1: '#111827', c2: '#475569' },
+                  { id: 'br_bs_5', nome: 'Moleques de Xerém U20', sigla: 'MX2', ovr: 61, c1: '#881337', c2: '#15803d' },
+                  { id: 'br_bs_6', nome: 'Crias da Toca U20', sigla: 'CT2', ovr: 60, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'br_bs_7', nome: 'Base Eldorado U20', sigla: 'BE2', ovr: 60, c1: '#0284c7', c2: '#111827' },
+                  { id: 'br_bs_8', nome: 'Celeiro de Ases U20', sigla: 'CA2', ovr: 60, c1: '#dc2626', c2: '#7f1d1d' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Série C',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão Brasileiro Série C',
+                premio: 240000,
+                salarioBase: 4200,
+                clubes: [
+                  { id: 'br_remo', nome: 'Remo', sigla: 'REM', ovr: 68, c1: '#1e3a8a', c2: '#0f172a' },
+                  { id: 'br_paysandu', nome: 'Paysandu', sigla: 'PAY', ovr: 68, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'br_nautico', nome: 'Náutico', sigla: 'NAU', ovr: 67, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'br_figueirense', nome: 'Figueirense', sigla: 'FIG', ovr: 67, c1: '#111827', c2: '#374151' },
+                  { id: 'br_abc', nome: 'ABC-RN', sigla: 'ABC', ovr: 66, c1: '#111827', c2: '#475569' },
+                  { id: 'br_botafogo_pb', nome: 'Botafogo-PB', sigla: 'BPB', ovr: 66, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_volta_redonda', nome: 'Volta Redonda', sigla: 'VRE', ovr: 67, c1: '#eab308', c2: '#111827' },
+                  { id: 'br_athletic_mg', nome: 'Athletic-MG', sigla: 'ATH', ovr: 66, c1: '#111827', c2: '#334155' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Série A',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão Brasileiro Série A',
+                premio: 750000,
+                salarioBase: 16500,
+                clubes: [
+                  { id: 'br_flamengo', nome: 'Flamengo', sigla: 'FLA', ovr: 86, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_palmeiras', nome: 'Palmeiras', sigla: 'PAL', ovr: 85, c1: '#15803d', c2: '#052e16' },
+                  { id: 'br_botafogo', nome: 'Botafogo', sigla: 'BOT', ovr: 84, c1: '#111827', c2: '#334155' },
+                  { id: 'br_atletico_mg', nome: 'Atlético-MG', sigla: 'CAM', ovr: 83, c1: '#111827', c2: '#374151' },
+                  { id: 'br_sao_paulo', nome: 'São Paulo', sigla: 'SAO', ovr: 83, c1: '#dc2626', c2: '#111827' },
+                  { id: 'br_corinthians', nome: 'Corinthians', sigla: 'COR', ovr: 82, c1: '#111827', c2: '#334155' },
+                  { id: 'br_fluminense', nome: 'Fluminense', sigla: 'FLU', ovr: 82, c1: '#881337', c2: '#15803d' },
+                  { id: 'br_internacional', nome: 'Internacional', sigla: 'INT', ovr: 83, c1: '#dc2626', c2: '#7f1d1d' }
+                ]
+              }
+            }
+          },
+
+          ES: {
+            id: 'ES',
+            nome: 'Espanha',
+            bandeira: '🇪🇸',
+            copa: 'Copa del Rey',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Espanha',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Taça Regional Amateur Espanha',
+                premio: 48000,
+                salarioBase: 700,
+                clubes: [
+                  { id: 'es_vz_1', nome: 'Barrio Sur Madrid CF', sigla: 'BSM', ovr: 56, c1: '#dc2626', c2: '#111827' },
+                  { id: 'es_vz_2', nome: 'Atlético Vallecas', sigla: 'ATV', ovr: 56, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'es_vz_3', nome: 'Unión Gràcia FC', sigla: 'UGR', ovr: 55, c1: '#1d4ed8', c2: '#b91c1c' },
+                  { id: 'es_vz_4', nome: 'Triana Popular CF', sigla: 'TPC', ovr: 55, c1: '#15803d', c2: '#052e16' },
+                  { id: 'es_vz_5', nome: 'Mestalla Barrio UD', sigla: 'MBU', ovr: 55, c1: '#ea580c', c2: '#111827' },
+                  { id: 'es_vz_6', nome: 'Deportivo Nervión', sigla: 'DNV', ovr: 54, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'es_vz_7', nome: 'Juventud Riazor', sigla: 'JVR', ovr: 55, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'es_vz_8', nome: 'Real Carabanchel', sigla: 'RCB', ovr: 54, c1: '#eab308', c2: '#111827' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Espanha',
+                nivel: 2,
+                elite: false,
+                trofeu: 'División de Honor Juvenil',
+                premio: 92000,
+                salarioBase: 1550,
+                clubes: [
+                  { id: 'es_bs_1', nome: 'Cantera Valdebebas U19', sigla: 'CVU', ovr: 63, c1: '#475569', c2: '#eab308' },
+                  { id: 'es_bs_2', nome: 'Juvenil Sant Joan U19', sigla: 'JSJ', ovr: 63, c1: '#1d4ed8', c2: '#b91c1c' },
+                  { id: 'es_bs_3', nome: 'Juvenil Majadahonda', sigla: 'JMJ', ovr: 62, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'es_bs_4', nome: 'Juvenil Lezama U19', sigla: 'JLZ', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'es_bs_5', nome: 'Juvenil Zubieta U19', sigla: 'JZB', ovr: 61, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'es_bs_6', nome: 'Juvenil Paterna U19', sigla: 'JPT', ovr: 61, c1: '#ea580c', c2: '#111827' },
+                  { id: 'es_bs_7', nome: 'Juvenil Carretera U19', sigla: 'JCR', ovr: 61, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'es_bs_8', nome: 'Juvenil Vila-real U19', sigla: 'JVL', ovr: 60, c1: '#eab308', c2: '#1e3a8a' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Segunda División',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da Segunda División',
+                premio: 290000,
+                salarioBase: 5100,
+                clubes: [
+                  { id: 'es_gijon', nome: 'Sporting Gijón', sigla: 'SPG', ovr: 74, c1: '#dc2626', c2: '#111827' },
+                  { id: 'es_zaragoza', nome: 'Real Zaragoza', sigla: 'ZAR', ovr: 74, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'es_tenerife', nome: 'CD Tenerife', sigla: 'TEN', ovr: 73, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'es_levante', nome: 'Levante UD', sigla: 'LEV', ovr: 74, c1: '#1d4ed8', c2: '#b91c1c' },
+                  { id: 'es_granada', nome: 'Granada CF', sigla: 'GRA', ovr: 75, c1: '#dc2626', c2: '#111827' },
+                  { id: 'es_elche', nome: 'Elche CF', sigla: 'ELC', ovr: 74, c1: '#15803d', c2: '#052e16' },
+                  { id: 'es_oviedo', nome: 'Real Oviedo', sigla: 'OVI', ovr: 73, c1: '#2563eb', c2: '#1e3a8a' },
+                  { id: 'es_depor', nome: 'Deportivo La Coruña', sigla: 'DEP', ovr: 73, c1: '#1d4ed8', c2: '#0f172a' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • La Liga',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão de La Liga',
+                premio: 920000,
+                salarioBase: 21000,
+                clubes: [
+                  { id: 'es_real_madrid', nome: 'Real Madrid', sigla: 'RMA', ovr: 90, c1: '#475569', c2: '#eab308' },
+                  { id: 'es_barcelona', nome: 'Barcelona', sigla: 'FCB', ovr: 89, c1: '#1d4ed8', c2: '#b91c1c' },
+                  { id: 'es_atletico_madrid', nome: 'Atlético Madrid', sigla: 'ATM', ovr: 86, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'es_real_sociedad', nome: 'Real Sociedad', sigla: 'RSO', ovr: 83, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'es_athletic_bilbao', nome: 'Athletic Bilbao', sigla: 'ATH', ovr: 83, c1: '#dc2626', c2: '#111827' },
+                  { id: 'es_villarreal', nome: 'Villarreal', sigla: 'VIL', ovr: 82, c1: '#eab308', c2: '#1e3a8a' },
+                  { id: 'es_real_betis', nome: 'Real Betis', sigla: 'BET', ovr: 82, c1: '#15803d', c2: '#052e16' },
+                  { id: 'es_sevilla', nome: 'Sevilla FC', sigla: 'SEV', ovr: 81, c1: '#dc2626', c2: '#111827' }
+                ]
+              }
+            }
+          },
+
+          GB: {
+            id: 'GB',
+            nome: 'Inglaterra',
+            bandeira: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+            copa: 'FA Cup',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Inglaterra',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Sunday League National Cup',
+                premio: 50000,
+                salarioBase: 750,
+                clubes: [
+                  { id: 'gb_vz_1', nome: 'Hackney Marshes FC', sigla: 'HMF', ovr: 56, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_vz_2', nome: 'Docklands Rovers', sigla: 'DKR', ovr: 56, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'gb_vz_3', nome: 'Salford Park United', sigla: 'SPU', ovr: 55, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'gb_vz_4', nome: 'Mersey Docks Athletic', sigla: 'MDA', ovr: 55, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'gb_vz_5', nome: 'Brixton Hill FC', sigla: 'BHF', ovr: 55, c1: '#15803d', c2: '#052e16' },
+                  { id: 'gb_vz_6', nome: 'Camden Town Sunday', sigla: 'CTS', ovr: 54, c1: '#eab308', c2: '#111827' },
+                  { id: 'gb_vz_7', nome: 'Aston Park Rangers', sigla: 'APR', ovr: 55, c1: '#881337', c2: '#38bdf8' },
+                  { id: 'gb_vz_8', nome: 'Tyne Bridge Rovers', sigla: 'TBR', ovr: 54, c1: '#111827', c2: '#374151' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Inglaterra',
+                nivel: 2,
+                elite: false,
+                trofeu: 'Premier League 2 U21',
+                premio: 98000,
+                salarioBase: 1700,
+                clubes: [
+                  { id: 'gb_bs_1', nome: 'Etihad Campus U21', sigla: 'ETC', ovr: 63, c1: '#38bdf8', c2: '#1e3a8a' },
+                  { id: 'gb_bs_2', nome: 'Colney Gunners U21', sigla: 'CLN', ovr: 63, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_bs_3', nome: 'Trafford Youth U21', sigla: 'TFY', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_bs_4', nome: 'Bridge Youth U21', sigla: 'BDY', ovr: 62, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'gb_bs_5', nome: 'Anfield Academy U21', sigla: 'AFY', ovr: 62, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'gb_bs_6', nome: 'Enfield Spurs U21', sigla: 'EFS', ovr: 61, c1: '#1e3a8a', c2: '#0f172a' },
+                  { id: 'gb_bs_7', nome: 'Villa Park U21', sigla: 'VPU', ovr: 61, c1: '#881337', c2: '#38bdf8' },
+                  { id: 'gb_bs_8', nome: 'Amex Academy U21', sigla: 'AMX', ovr: 60, c1: '#0284c7', c2: '#0f172a' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Championship',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da EFL Championship',
+                premio: 380000,
+                salarioBase: 6400,
+                clubes: [
+                  { id: 'gb_leeds', nome: 'Leeds United', sigla: 'LEE', ovr: 77, c1: '#2563eb', c2: '#eab308' },
+                  { id: 'gb_sheffield_utd', nome: 'Sheffield United', sigla: 'SHU', ovr: 76, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_burnley', nome: 'Burnley', sigla: 'BUR', ovr: 76, c1: '#881337', c2: '#38bdf8' },
+                  { id: 'gb_west_brom', nome: 'West Bromwich', sigla: 'WBA', ovr: 75, c1: '#1e3a8a', c2: '#0f172a' },
+                  { id: 'gb_middlesbrough', nome: 'Middlesbrough', sigla: 'MID', ovr: 75, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'gb_sunderland', nome: 'Sunderland', sigla: 'SUN', ovr: 75, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_norwich', nome: 'Norwich City', sigla: 'NOR', ovr: 74, c1: '#eab308', c2: '#15803d' },
+                  { id: 'gb_watford', nome: 'Watford', sigla: 'WAT', ovr: 74, c1: '#eab308', c2: '#dc2626' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Premier League',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão da Premier League',
+                premio: 980000,
+                salarioBase: 23500,
+                clubes: [
+                  { id: 'gb_man_city', nome: 'Manchester City', sigla: 'MCI', ovr: 90, c1: '#38bdf8', c2: '#1e3a8a' },
+                  { id: 'gb_liverpool', nome: 'Liverpool', sigla: 'LIV', ovr: 89, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'gb_arsenal', nome: 'Arsenal', sigla: 'ARS', ovr: 88, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_chelsea', nome: 'Chelsea', sigla: 'CHE', ovr: 85, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'gb_man_united', nome: 'Manchester United', sigla: 'MUN', ovr: 85, c1: '#dc2626', c2: '#111827' },
+                  { id: 'gb_tottenham', nome: 'Tottenham', sigla: 'TOT', ovr: 84, c1: '#1e3a8a', c2: '#0f172a' },
+                  { id: 'gb_newcastle', nome: 'Newcastle', sigla: 'NEW', ovr: 84, c1: '#111827', c2: '#374151' },
+                  { id: 'gb_aston_villa', nome: 'Aston Villa', sigla: 'AVL', ovr: 84, c1: '#881337', c2: '#38bdf8' }
+                ]
+              }
+            }
+          },
+
+          DE: {
+            id: 'DE',
+            nome: 'Alemanha',
+            bandeira: '🇩🇪',
+            copa: 'DFB-Pokal',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Alemanha',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Kreisliga Pokal Alemanha',
+                premio: 46000,
+                salarioBase: 680,
+                clubes: [
+                  { id: 'de_vz_1', nome: 'Kreuzberg Kickers', sigla: 'KRZ', ovr: 56, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_vz_2', nome: 'Ruhrpott Amateure', sigla: 'RHR', ovr: 56, c1: '#eab308', c2: '#111827' },
+                  { id: 'de_vz_3', nome: 'Altona Hafen SV', sigla: 'ALT', ovr: 55, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'de_vz_4', nome: 'Isar Nord München', sigla: 'ISR', ovr: 55, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'de_vz_5', nome: 'Sachsenring SV', sigla: 'SAC', ovr: 55, c1: '#15803d', c2: '#052e16' },
+                  { id: 'de_vz_6', nome: 'Rheinbrücke FC', sigla: 'RHB', ovr: 54, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'de_vz_7', nome: 'Nordstadt 09', sigla: 'NST', ovr: 55, c1: '#ea580c', c2: '#111827' },
+                  { id: 'de_vz_8', nome: 'Weser Welle SV', sigla: 'WSW', ovr: 54, c1: '#16a34a', c2: '#052e16' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Alemanha',
+                nivel: 2,
+                elite: false,
+                trofeu: 'U19 Nachwuchsliga',
+                premio: 90000,
+                salarioBase: 1500,
+                clubes: [
+                  { id: 'de_bs_1', nome: 'Säbener Jugend U19', sigla: 'SBJ', ovr: 63, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'de_bs_2', nome: 'Brackel Jugend U19', sigla: 'BRK', ovr: 63, c1: '#eab308', c2: '#111827' },
+                  { id: 'de_bs_3', nome: 'Kurtekotten U19', sigla: 'KTK', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_bs_4', nome: 'Cottaweg U19', sigla: 'CTW', ovr: 62, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'de_bs_5', nome: 'Knappenschmiede U19', sigla: 'KNP', ovr: 61, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'de_bs_6', nome: 'Cannstatt U19', sigla: 'CNS', ovr: 61, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_bs_7', nome: 'Riederwald U19', sigla: 'RDW', ovr: 61, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_bs_8', nome: 'Breisgau U19', sigla: 'BRG', ovr: 60, c1: '#dc2626', c2: '#111827' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • 2. Bundesliga',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da 2. Bundesliga',
+                premio: 310000,
+                salarioBase: 5300,
+                clubes: [
+                  { id: 'de_hsv', nome: 'Hamburger SV', sigla: 'HSV', ovr: 75, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'de_koln', nome: '1. FC Köln', sigla: 'KOE', ovr: 75, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_schalke', nome: 'FC Schalke 04', sigla: 'S04', ovr: 74, c1: '#2563eb', c2: '#0f172a' },
+                  { id: 'de_hertha', nome: 'Hertha BSC', sigla: 'BSC', ovr: 74, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'de_fortuna', nome: 'Fortuna Düsseldorf', sigla: 'F95', ovr: 74, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'de_hannover', nome: 'Hannover 96', sigla: 'H96', ovr: 73, c1: '#15803d', c2: '#111827' },
+                  { id: 'de_nurnberg', nome: '1. FC Nürnberg', sigla: 'FCN', ovr: 73, c1: '#881337', c2: '#111827' },
+                  { id: 'de_kaiserslautern', nome: '1. FC Kaiserslautern', sigla: 'FCK', ovr: 73, c1: '#dc2626', c2: '#7f1d1d' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Bundesliga',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão da Bundesliga',
+                premio: 860000,
+                salarioBase: 19500,
+                clubes: [
+                  { id: 'de_bayern', nome: 'Bayern München', sigla: 'FCB', ovr: 89, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'de_leverkusen', nome: 'Bayer Leverkusen', sigla: 'B04', ovr: 87, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_dortmund', nome: 'Borussia Dortmund', sigla: 'BVB', ovr: 86, c1: '#eab308', c2: '#111827' },
+                  { id: 'de_leipzig', nome: 'RB Leipzig', sigla: 'RBL', ovr: 84, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'de_stuttgart', nome: 'VfB Stuttgart', sigla: 'VFB', ovr: 83, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_frankfurt', nome: 'Eintracht Frankfurt', sigla: 'SGE', ovr: 82, c1: '#dc2626', c2: '#111827' },
+                  { id: 'de_wolfsburg', nome: 'VfL Wolfsburg', sigla: 'WOB', ovr: 80, c1: '#16a34a', c2: '#052e16' },
+                  { id: 'de_freiburg', nome: 'SC Freiburg', sigla: 'SCF', ovr: 80, c1: '#dc2626', c2: '#111827' }
+                ]
+              }
+            }
+          },
+
+          IT: {
+            id: 'IT',
+            nome: 'Itália',
+            bandeira: '🇮🇹',
+            copa: 'Coppa Italia',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Itália',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Coppa Dilettanti Itália',
+                premio: 45000,
+                salarioBase: 670,
+                clubes: [
+                  { id: 'it_vz_1', nome: 'Trastevere Rione FC', sigla: 'TRS', ovr: 56, c1: '#881337', c2: '#eab308' },
+                  { id: 'it_vz_2', nome: 'Navigli Milano Calcio', sigla: 'NMC', ovr: 56, c1: '#1d4ed8', c2: '#111827' },
+                  { id: 'it_vz_3', nome: 'Quartieri Spagnoli', sigla: 'QSP', ovr: 55, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'it_vz_4', nome: 'Borgo Po Torino', sigla: 'BPT', ovr: 55, c1: '#881337', c2: '#111827' },
+                  { id: 'it_vz_5', nome: 'Oltrarno Firenze', sigla: 'OLF', ovr: 55, c1: '#7c3aed', c2: '#1e1b4b' },
+                  { id: 'it_vz_6', nome: 'Porto Antico Genova', sigla: 'PAG', ovr: 54, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'it_vz_7', nome: 'San Lorenzo Roma', sigla: 'SLR', ovr: 55, c1: '#dc2626', c2: '#111827' },
+                  { id: 'it_vz_8', nome: 'Barriera Nord', sigla: 'BRN', ovr: 54, c1: '#15803d', c2: '#052e16' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Itália',
+                nivel: 2,
+                elite: false,
+                trofeu: 'Campionato Primavera 1',
+                premio: 88000,
+                salarioBase: 1480,
+                clubes: [
+                  { id: 'it_bs_1', nome: 'Appiano Primavera', sigla: 'APP', ovr: 63, c1: '#1d4ed8', c2: '#111827' },
+                  { id: 'it_bs_2', nome: 'Milanello Primavera', sigla: 'MLN', ovr: 63, c1: '#dc2626', c2: '#111827' },
+                  { id: 'it_bs_3', nome: 'Vinovo Primavera', sigla: 'VNV', ovr: 62, c1: '#111827', c2: '#374151' },
+                  { id: 'it_bs_4', nome: 'Trigoria Primavera', sigla: 'TRG', ovr: 62, c1: '#881337', c2: '#eab308' },
+                  { id: 'it_bs_5', nome: 'Zingonia Primavera', sigla: 'ZNG', ovr: 62, c1: '#1d4ed8', c2: '#111827' },
+                  { id: 'it_bs_6', nome: 'Viola Park U19', sigla: 'VLP', ovr: 61, c1: '#7c3aed', c2: '#1e1b4b' },
+                  { id: 'it_bs_7', nome: 'Castel Volturno U19', sigla: 'CVT', ovr: 61, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'it_bs_8', nome: 'Formello U19', sigla: 'FML', ovr: 60, c1: '#38bdf8', c2: '#1e3a8a' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Serie B',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da Serie B',
+                premio: 295000,
+                salarioBase: 5000,
+                clubes: [
+                  { id: 'it_sassuolo', nome: 'Sassuolo', sigla: 'SAS', ovr: 75, c1: '#15803d', c2: '#111827' },
+                  { id: 'it_palermo', nome: 'Palermo FC', sigla: 'PAL', ovr: 74, c1: '#db2777', c2: '#111827' },
+                  { id: 'it_sampdoria', nome: 'UC Sampdoria', sigla: 'SAM', ovr: 74, c1: '#1d4ed8', c2: '#dc2626' },
+                  { id: 'it_cremonese', nome: 'US Cremonese', sigla: 'CRE', ovr: 74, c1: '#dc2626', c2: '#475569' },
+                  { id: 'it_bari', nome: 'SSC Bari', sigla: 'BAR', ovr: 73, c1: '#dc2626', c2: '#111827' },
+                  { id: 'it_brescia', nome: 'Brescia Calcio', sigla: 'BRE', ovr: 73, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'it_spezia', nome: 'Spezia Calcio', sigla: 'SPE', ovr: 73, c1: '#111827', c2: '#374151' },
+                  { id: 'it_pisa', nome: 'Pisa SC', sigla: 'PIS', ovr: 72, c1: '#1d4ed8', c2: '#111827' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Serie A',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Scudetto da Serie A',
+                premio: 840000,
+                salarioBase: 19000,
+                clubes: [
+                  { id: 'it_inter', nome: 'Inter de Milão', sigla: 'INT', ovr: 88, c1: '#1d4ed8', c2: '#111827' },
+                  { id: 'it_milan', nome: 'AC Milan', sigla: 'MIL', ovr: 86, c1: '#dc2626', c2: '#111827' },
+                  { id: 'it_juventus', nome: 'Juventus', sigla: 'JUV', ovr: 86, c1: '#111827', c2: '#374151' },
+                  { id: 'it_napoli', nome: 'SSC Napoli', sigla: 'NAP', ovr: 85, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'it_atalanta', nome: 'Atalanta', sigla: 'ATA', ovr: 85, c1: '#1d4ed8', c2: '#111827' },
+                  { id: 'it_roma', nome: 'AS Roma', sigla: 'ROM', ovr: 83, c1: '#881337', c2: '#eab308' },
+                  { id: 'it_lazio', nome: 'SS Lazio', sigla: 'LAZ', ovr: 83, c1: '#38bdf8', c2: '#1e3a8a' },
+                  { id: 'it_fiorentina', nome: 'Fiorentina', sigla: 'FIO', ovr: 82, c1: '#7c3aed', c2: '#1e1b4b' }
+                ]
+              }
+            }
+          },
+
+          FR: {
+            id: 'FR',
+            nome: 'França',
+            bandeira: '🇫🇷',
+            copa: 'Coupe de France',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea França',
+                nivel: 3,
+                elite: false,
+                trofeu: 'Coupe Régionale Amateur França',
+                premio: 44000,
+                salarioBase: 660,
+                clubes: [
+                  { id: 'fr_vz_1', nome: 'Saint-Denis Banlieue', sigla: 'SDB', ovr: 56, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'fr_vz_2', nome: 'Belleville Paris FC', sigla: 'BLV', ovr: 56, c1: '#dc2626', c2: '#111827' },
+                  { id: 'fr_vz_3', nome: 'Vieux-Port Marseille', sigla: 'VPM', ovr: 55, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'fr_vz_4', nome: 'Croix-Rousse Lyon', sigla: 'CRL', ovr: 55, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'fr_vz_5', nome: 'Wazemmes Lille', sigla: 'WAZ', ovr: 55, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'fr_vz_6', nome: 'Montreuil Sport', sigla: 'MTR', ovr: 54, c1: '#15803d', c2: '#052e16' },
+                  { id: 'fr_vz_7', nome: 'Créteil Nord FC', sigla: 'CRT', ovr: 55, c1: '#eab308', c2: '#1e3a8a' },
+                  { id: 'fr_vz_8', nome: 'Nanterre Athlétique', sigla: 'NAN', ovr: 54, c1: '#16a34a', c2: '#111827' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base França',
+                nivel: 2,
+                elite: false,
+                trofeu: 'Championnat National U19',
+                premio: 86000,
+                salarioBase: 1450,
+                clubes: [
+                  { id: 'fr_bs_1', nome: 'Poissy Jeunes U19', sigla: 'PSY', ovr: 63, c1: '#1e3a8a', c2: '#dc2626' },
+                  { id: 'fr_bs_2', nome: 'La Turbie U19', sigla: 'LTB', ovr: 62, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'fr_bs_3', nome: 'Meyzieu U19', sigla: 'MZY', ovr: 62, c1: '#1d4ed8', c2: '#dc2626' },
+                  { id: 'fr_bs_4', nome: 'La Piverdière U19', sigla: 'PVD', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'fr_bs_5', nome: 'Luchin U19', sigla: 'LCH', ovr: 61, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'fr_bs_6', nome: 'Commanderie U19', sigla: 'CMD', ovr: 61, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'fr_bs_7', nome: 'Gaillette U19', sigla: 'GLL', ovr: 61, c1: '#eab308', c2: '#dc2626' },
+                  { id: 'fr_bs_8', nome: 'Jonelière U19', sigla: 'JNL', ovr: 60, c1: '#eab308', c2: '#15803d' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Ligue 2',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da Ligue 2',
+                premio: 280000,
+                salarioBase: 4700,
+                clubes: [
+                  { id: 'fr_metz', nome: 'FC Metz', sigla: 'MET', ovr: 74, c1: '#881337', c2: '#111827' },
+                  { id: 'fr_lorient', nome: 'FC Lorient', sigla: 'LOR', ovr: 74, c1: '#ea580c', c2: '#111827' },
+                  { id: 'fr_paris_fc', nome: 'Paris FC', sigla: 'PFC', ovr: 74, c1: '#1e3a8a', c2: '#0284c7' },
+                  { id: 'fr_caen', nome: 'SM Caen', sigla: 'CAE', ovr: 73, c1: '#1d4ed8', c2: '#dc2626' },
+                  { id: 'fr_guingamp', nome: 'EA Guingamp', sigla: 'GUI', ovr: 73, c1: '#dc2626', c2: '#111827' },
+                  { id: 'fr_bastia', nome: 'SC Bastia', sigla: 'BAS', ovr: 72, c1: '#2563eb', c2: '#0f172a' },
+                  { id: 'fr_troyes', nome: 'ESTAC Troyes', sigla: 'TRO', ovr: 72, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'fr_bordeaux', nome: 'Girondins Bordeaux', sigla: 'BOR', ovr: 72, c1: '#1e3a8a', c2: '#0f172a' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Ligue 1',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão da Ligue 1',
+                premio: 810000,
+                salarioBase: 18500,
+                clubes: [
+                  { id: 'fr_psg', nome: 'Paris SG', sigla: 'PSG', ovr: 89, c1: '#1e3a8a', c2: '#dc2626' },
+                  { id: 'fr_monaco', nome: 'AS Monaco', sigla: 'ASM', ovr: 84, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'fr_marseille', nome: 'Olympique Marseille', sigla: 'OM', ovr: 84, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'fr_lille', nome: 'LOSC Lille', sigla: 'LOS', ovr: 83, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'fr_lyon', nome: 'Olympique Lyonnais', sigla: 'OL', ovr: 82, c1: '#1d4ed8', c2: '#dc2626' },
+                  { id: 'fr_nice', nome: 'OGC Nice', sigla: 'NIC', ovr: 82, c1: '#dc2626', c2: '#111827' },
+                  { id: 'fr_lens', nome: 'RC Lens', sigla: 'RCL', ovr: 81, c1: '#eab308', c2: '#dc2626' },
+                  { id: 'fr_rennes', nome: 'Stade Rennais', sigla: 'REN', ovr: 81, c1: '#dc2626', c2: '#111827' }
+                ]
+              }
+            }
+          },
+
+          NL: {
+            id: 'NL',
+            nome: 'Holanda',
+            bandeira: '🇳🇱',
+            copa: 'KNVB Beker',
+            continental: 'UEFA Champions League',
+            escaloes: {
+              varzea: {
+                key: 'varzea',
+                nome: 'Bairro / Várzea Holanda',
+                nivel: 3,
+                elite: false,
+                trofeu: 'KNVB Amateur Beker',
+                premio: 44000,
+                salarioBase: 650,
+                clubes: [
+                  { id: 'nl_vz_1', nome: 'Jordaan Amsterdam FC', sigla: 'JOR', ovr: 56, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_vz_2', nome: 'Maashaven Rotterdam', sigla: 'MAA', ovr: 56, c1: '#dc2626', c2: '#052e16' },
+                  { id: 'nl_vz_3', nome: 'Strijp Eindhoven SV', sigla: 'STR', ovr: 55, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'nl_vz_4', nome: 'Gracht Utrecht FC', sigla: 'GRA', ovr: 55, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'nl_vz_5', nome: 'Polder Noord SV', sigla: 'PLD', ovr: 55, c1: '#ea580c', c2: '#111827' },
+                  { id: 'nl_vz_6', nome: 'Kanaal Zuid United', sigla: 'KNZ', ovr: 54, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'nl_vz_7', nome: 'De Pijp Amateurs', sigla: 'PIJ', ovr: 55, c1: '#15803d', c2: '#052e16' },
+                  { id: 'nl_vz_8', nome: 'Scheveningen Beach FC', sigla: 'SCH', ovr: 54, c1: '#eab308', c2: '#15803d' }
+                ]
+              },
+              base: {
+                key: 'base',
+                nome: 'Categorias de Base Holanda',
+                nivel: 2,
+                elite: false,
+                trofeu: 'O19 Divisie 1 Holanda',
+                premio: 84000,
+                salarioBase: 1420,
+                clubes: [
+                  { id: 'nl_bs_1', nome: 'Toekomst Jeugd U19', sigla: 'TKJ', ovr: 63, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_bs_2', nome: 'Herdgang Jeugd U19', sigla: 'HDG', ovr: 63, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'nl_bs_3', nome: 'Varkenoord U19', sigla: 'VKN', ovr: 62, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_bs_4', nome: 'Alkmaar Jeugd U19', sigla: 'AKJ', ovr: 62, c1: '#dc2626', c2: '#1e293b' },
+                  { id: 'nl_bs_5', nome: 'Zoudenbalch U19', sigla: 'ZDB', ovr: 61, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'nl_bs_6', nome: 'Hengelo Jeugd U19', sigla: 'HGL', ovr: 61, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'nl_bs_7', nome: 'Skoatterwâld U19', sigla: 'SKW', ovr: 60, c1: '#0284c7', c2: '#0f172a' },
+                  { id: 'nl_bs_8', nome: 'Terbregge U19', sigla: 'TBG', ovr: 60, c1: '#dc2626', c2: '#111827' }
+                ]
+              },
+              inferior: {
+                key: 'inferior',
+                nome: 'Divisões Inferiores • Eerste Divisie',
+                nivel: 1,
+                elite: false,
+                trofeu: 'Campeão da Eerste Divisie',
+                premio: 260000,
+                salarioBase: 4500,
+                clubes: [
+                  { id: 'nl_cambuur', nome: 'SC Cambuur', sigla: 'CAM', ovr: 73, c1: '#2563eb', c2: '#eab308' },
+                  { id: 'nl_ado', nome: 'ADO Den Haag', sigla: 'ADO', ovr: 73, c1: '#eab308', c2: '#15803d' },
+                  { id: 'nl_roda', nome: 'Roda JC', sigla: 'ROD', ovr: 72, c1: '#eab308', c2: '#111827' },
+                  { id: 'nl_de_graafschap', nome: 'De Graafschap', sigla: 'GRA', ovr: 72, c1: '#1d4ed8', c2: '#0f172a' },
+                  { id: 'nl_volendam', nome: 'FC Volendam', sigla: 'VOL', ovr: 72, c1: '#ea580c', c2: '#111827' },
+                  { id: 'nl_excelsior', nome: 'Excelsior', sigla: 'EXC', ovr: 72, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_vvv', nome: 'VVV-Venlo', sigla: 'VVV', ovr: 71, c1: '#eab308', c2: '#111827' },
+                  { id: 'nl_emmen', nome: 'FC Emmen', sigla: 'EMM', ovr: 71, c1: '#dc2626', c2: '#7f1d1d' }
+                ]
+              },
+              elite: {
+                key: 'elite',
+                nome: 'Primeira Divisão / Elite • Eredivisie',
+                nivel: 0,
+                elite: true,
+                trofeu: 'Campeão da Eredivisie',
+                premio: 740000,
+                salarioBase: 17000,
+                clubes: [
+                  { id: 'nl_psv', nome: 'PSV Eindhoven', sigla: 'PSV', ovr: 86, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'nl_ajax', nome: 'Ajax', sigla: 'AJX', ovr: 85, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_feyenoord', nome: 'Feyenoord', sigla: 'FEY', ovr: 85, c1: '#dc2626', c2: '#111827' },
+                  { id: 'nl_az', nome: 'AZ Alkmaar', sigla: 'AZ', ovr: 82, c1: '#dc2626', c2: '#1e293b' },
+                  { id: 'nl_twente', nome: 'FC Twente', sigla: 'TWE', ovr: 82, c1: '#dc2626', c2: '#7f1d1d' },
+                  { id: 'nl_utrecht', nome: 'FC Utrecht', sigla: 'UTR', ovr: 80, c1: '#dc2626', c2: '#1e3a8a' },
+                  { id: 'nl_groningen', nome: 'FC Groningen', sigla: 'GRO', ovr: 78, c1: '#15803d', c2: '#052e16' },
+                  { id: 'nl_heerenveen', nome: 'SC Heerenveen', sigla: 'HEE', ovr: 78, c1: '#0284c7', c2: '#0f172a' }
+                ]
+              }
+            }
+          }
+        };
+
+        var TIER_ORDER = ['elite', 'inferior', 'base', 'varzea'];
+
+        // =====================================================================
+        // CATÁLOGO DA LOJA
+        // =====================================================================
+        var SHOP_CATALOG = [
+          { id: 'chuteira_varzea', cat: 'Chuteiras', nome: 'Chuteira Garra da Várzea', preco: 3500, bonus: { chute: 1, drible: 1 }, desc: '+1 Finalização e +1 Drible permanentes.' },
+          { id: 'chuteira_velocidade', cat: 'Chuteiras', nome: 'Chuteira Relâmpago Pro', preco: 9000, bonus: { drible: 2, passe: 1 }, desc: '+2 Drible e +1 Passe permanentes.' },
+          { id: 'chuteira_artilheiro', cat: 'Chuteiras', nome: 'Chuteira Precisão Letal', preco: 17500, bonus: { chute: 2, passe: 1 }, desc: '+2 Finalização e +1 Passe permanentes.' },
+          { id: 'chuteira_ouro', cat: 'Chuteiras', nome: 'Chuteira Ouro Copex', preco: 45000, bonus: { chute: 2, drible: 2, passe: 1 }, desc: '+2 Finalização, +2 Drible e +1 Passe.' },
+          { id: 'fisio_vip', cat: 'Recuperação', nome: 'Fisioterapia Esportiva VIP', preco: 3000, bonus: { fisico: 1 }, energy: 25, desc: '+1 Físico e +25% Energia imediata.' },
+          { id: 'crioterapia', cat: 'Recuperação', nome: 'Câmara de Crioterapia', preco: 10500, bonus: { fisico: 2 }, energy: 30, desc: '+2 Físico e +30% Energia imediata.' },
+          { id: 'nutricionista', cat: 'Recuperação', nome: 'Chef & Plano Nutricional', preco: 22000, bonus: { fisico: 2, drible: 1 }, desc: '+2 Físico e +1 Drible permanentes.' },
+          { id: 'analista_tatico', cat: 'Carreira', nome: 'Analista Tático Particular', preco: 13000, bonus: { passe: 2 }, desc: '+2 Passe e visão de jogo.' },
+          { id: 'assessoria', cat: 'Carreira', nome: 'Assessoria de Imagem Global', preco: 26000, bonus: { passe: 1, drible: 1 }, fans: 15000, desc: '+1 Passe, +1 Drible e +15 mil fãs.' },
+          { id: 'centro_privado', cat: 'Carreira', nome: 'Centro de Treino Privado', preco: 70000, bonus: { chute: 2, passe: 2, drible: 2, fisico: 2 }, desc: '+2 em todos os atributos.' }
+        ];
+
+        // =====================================================================
+        // ESTADO E CONSTANTES
+        // =====================================================================
+        var createCfg = {
+          nome: 'Lucas Almeida',
+          pos: 'Atacante',
+          pais: 'Brasil',
+          leagueId: 'BR',
+          tierKey: 'varzea',
+          clubId: 'br_vz_1'
+        };
+
+        var state = null;
+        var currentTab = 'jogar';
+        var matchIntensity = 'normal';
+        var shopFilter = 'Todos';
+        var cooldownInterval = null;
+        var seasonModalData = null;
+
+        var MAX_REST_USES = 10;
+        var REST_RECHARGE_SEC = 90;
+        var REST_ENERGY_GAIN = 40;
+        var BUY_ENERGY_COST = 1500;
+        var BUY_ENERGY_GAIN = 50;
+        var SEASON_ROUNDS = 38;
+
+        function getLeagueObj(lgId) {
+          return WORLD_LEAGUES[lgId] || WORLD_LEAGUES.BR;
+        }
+
+        function getTierObj(lgId, tierKey) {
+          var lg = getLeagueObj(lgId);
+          return lg.escaloes[tierKey] || lg.escaloes.varzea;
+        }
+
+        function getClubStrictlyInTier(lgId, tierKey, clubId) {
+          var tier = getTierObj(lgId, tierKey);
+          var found = tier.clubes.find(function (c) { return c.id === clubId; });
+          return found || tier.clubes[0];
+        }
+
+        // Busca o clube atual do jogador em qualquer liga/escalão para NUNCA trocá-lo sozinho
+        function findPlayerCurrentClubSnapshot() {
+          if (!state) return null;
+          var lg = getLeagueObj(state.leagueId);
+          var keys = Object.keys(lg.escaloes);
+          for (var i = 0; i < keys.length; i++) {
+            var tr = lg.escaloes[keys[i]];
+            var found = tr.clubes.find(function (c) { return c.id === state.clubId; });
+            if (found) {
+              return {
+                id: found.id,
+                nome: found.nome,
+                sigla: found.sigla,
+                ovr: found.ovr,
+                c1: found.c1,
+                c2: found.c2,
+                tierKey: tr.key
+              };
+            }
+          }
+          var fallbackTier = getTierObj(state.leagueId, state.tierKey);
+          var fbClub = fallbackTier.clubes.find(function (c) { return c.id === state.clubId; }) || fallbackTier.clubes[0];
+          return {
+            id: fbClub.id,
+            nome: fbClub.nome,
+            sigla: fbClub.sigla,
+            ovr: fbClub.ovr,
+            c1: fbClub.c1,
+            c2: fbClub.c2,
+            tierKey: fallbackTier.key
+          };
+        }
+
+        // Declínio gradual de OVR a partir dos 31 anos
+        function computeOvr(attrs, age) {
+          var avg = (attrs.chute + attrs.passe + attrs.drible + attrs.fisico) / 4;
+          var ageDrop = age > 31 ? Math.min(18, (age - 31) * 2.1) : 0;
+          return clamp(Math.round(avg - ageDrop), 42, 99);
+        }
+
+        function calcMarketValue(ovr, age, elite) {
+          var base = Math.max(30000, Math.pow(Math.max(1, ovr - 48), 2.55) * 450);
+          if (elite) base *= 1.45;
+          if (age <= 23) base *= 1.25;
+          else if (age >= 32) base *= Math.max(0.25, 1 - (age - 31) * 0.13);
+          return Math.round(base);
+        }
+
+        function buildIsolatedStandings(lgId, tierKey, playerClubId) {
+          var tier = getTierObj(lgId, tierKey);
+          return tier.clubes.map(function (c) {
+            return {
+              clubeId: c.id,
+              nome: c.nome,
+              sigla: c.sigla,
+              ovr: c.ovr,
+              c1: c.c1,
+              c2: c.c2,
+              j: 0,
+              v: 0,
+              e: 0,
+              d: 0,
+              gp: 0,
+              gc: 0,
+              pts: 0,
+              isMe: c.id === playerClubId
+            };
+          });
+        }
+
+        function sortTable(rows) {
+          return rows.slice().sort(function (a, b) {
+            if (b.pts !== a.pts) return b.pts - a.pts;
+            var sgA = a.gp - a.gc;
+            var sgB = b.gp - b.gc;
+            if (sgB !== sgA) return sgB - sgA;
+            return b.gp - a.gp;
+          });
+        }
+
+        // =====================================================================
+        // MODAL DE CONFIGURAÇÕES (EFEITOS SONOROS E VOLUME)
+        // =====================================================================
+        function closeModalOverlay() {
+          var overlay = document.getElementById('modal-overlay');
+          if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            overlay.innerHTML = '';
+          }
+        }
+
+        function openSettingsModal() {
+          SFX.unlock();
+          SFX.click();
+          var overlay = document.getElementById('modal-overlay');
+          if (!overlay) return;
+
+          var volPct = Math.round(clamp(Number(audioSettings.volume) || 0, 0, 1) * 100);
+
+          overlay.innerHTML =
+            '<div class="card-box fade-slide w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">' +
+              '<div class="flex items-center justify-between border-b border-slate-800 pb-3">' +
+                '<div>' +
+                  '<p class="text-[11px] font-black uppercase tracking-wider text-emerald-400">Áudio & Preferências</p>' +
+                  '<h2 class="text-lg font-black text-white">⚙️ Configurações</h2>' +
+                '</div>' +
+                '<button id="btn-close-settings-x" type="button" data-action="close-settings" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-slate-300">✕</button>' +
+              '</div>' +
+
+              '<div class="space-y-2.5">' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between gap-3">' +
+                  '<div>' +
+                    '<p class="text-xs sm:text-sm font-extrabold text-white">🔔 Efeitos Sonoros</p>' +
+                    '<p class="text-[11px] text-slate-400">Apito, gol, treino, descanso, transferências e troféus.</p>' +
+                  '</div>' +
+                  '<button id="btn-toggle-sfx" type="button" data-action="toggle-sfx-cfg" class="px-3.5 py-2 rounded-xl text-xs font-black shrink-0 ' + (audioSettings.sfxEnabled ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700') + '">' +
+                    (audioSettings.sfxEnabled ? 'LIGADOS' : 'DESLIGADOS') +
+                  '</button>' +
+                '</div>' +
+
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">' +
+                  '<div class="flex items-center justify-between text-xs">' +
+                    '<label for="cfg-volume-range" class="font-extrabold text-white">🔊 Volume Geral</label>' +
+                    '<span id="cfg-volume-label" class="font-black text-emerald-400">' + volPct + '%</span>' +
+                  '</div>' +
+                  '<input id="cfg-volume-range" type="range" min="0" max="100" step="1" value="' + volPct + '" class="w-full accent-emerald-400" />' +
+                '</div>' +
+              '</div>' +
+
+              '<button id="btn-save-settings" type="button" data-action="close-settings" class="w-full py-3 px-4 rounded-2xl btn-primary text-white text-xs sm:text-sm font-black">' +
+                'Salvar e Fechar' +
+              '</button>' +
+            '</div>';
+
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          bindActionButtonsWithin(overlay);
+
+          var rangeEl = document.getElementById('cfg-volume-range');
+          var lblEl = document.getElementById('cfg-volume-label');
+          if (rangeEl) {
+            rangeEl.addEventListener('input', function () {
+              var v = clamp(Number(rangeEl.value) / 100, 0, 1);
+              audioSettings.volume = v;
+              if (lblEl) lblEl.textContent = Math.round(v * 100) + '%';
+              SFX.syncVolumes();
+            });
+          }
+        }
+
+        // =====================================================================
+        // PRÉVIA DE CLUBES ISOLADOS NA CRIAÇÃO
+        // =====================================================================
+        function syncCreateSelectionUI() {
+          var posBtns = document.querySelectorAll('#grid-pos [data-action="select-pos"]');
+          for (var i = 0; i < posBtns.length; i++) {
+            var b = posBtns[i];
+            if (b.getAttribute('data-value') === createCfg.pos) {
+              b.classList.add('is-active');
+              b.classList.remove('text-slate-300');
+            } else {
+              b.classList.remove('is-active');
+              b.classList.add('text-slate-300');
+            }
+          }
+
+          var lgBtns = document.querySelectorAll('#grid-leagues [data-action="select-league"]');
+          for (var j = 0; j < lgBtns.length; j++) {
+            var lb = lgBtns[j];
+            if (lb.getAttribute('data-value') === createCfg.leagueId) {
+              lb.classList.add('is-active');
+              lb.classList.remove('text-slate-300');
+            } else {
+              lb.classList.remove('is-active');
+              lb.classList.add('text-slate-300');
+            }
+          }
+
+          var trBtns = document.querySelectorAll('#grid-tiers [data-action="select-tier"]');
+          for (var k = 0; k < trBtns.length; k++) {
+            var tb = trBtns[k];
+            if (tb.getAttribute('data-value') === createCfg.tierKey) {
+              tb.classList.add('is-active');
+              tb.classList.remove('text-slate-300');
+            } else {
+              tb.classList.remove('is-active');
+              tb.classList.add('text-slate-300');
+            }
+          }
+        }
+
+        function refreshCreationPreview() {
+          var tier = getTierObj(createCfg.leagueId, createCfg.tierKey);
+          var selectedClub = getClubStrictlyInTier(createCfg.leagueId, createCfg.tierKey, createCfg.clubId);
+          createCfg.clubId = selectedClub.id;
+
+          syncCreateSelectionUI();
+
+          var titleEl = document.getElementById('preview-tier-title');
+          var countEl = document.getElementById('preview-tier-count');
+          var listEl = document.getElementById('preview-clubs-list');
+
+          if (titleEl) titleEl.textContent = tier.nome + ' • Escolha o clube inicial';
+          if (countEl) countEl.textContent = tier.clubes.length + ' clubes';
+          if (!listEl) return;
+
+          listEl.innerHTML = tier.clubes.map(function (c, idx) {
+            var active = c.id === createCfg.clubId;
+            return (
+              '<button id="btn-club-' + idx + '" type="button" data-action="select-club" data-value="' + esc(c.id) + '" class="opt-btn ' + (active ? 'is-active' : 'bg-slate-950/90 border-slate-800 text-slate-300') + ' border rounded-2xl p-2.5 flex items-center justify-between gap-2 text-left">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  renderCrest(c, 'w-8 h-8') +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs font-extrabold text-white truncate">' + esc(c.nome) + '</p>' +
+                    '<p class="text-[10px] text-slate-400">OVR ' + c.ovr + '</p>' +
+                  '</div>' +
+                '</div>' +
+                (active ? '<span class="text-[10px] font-black text-emerald-400 shrink-0">✓</span>' : '') +
+              '</button>'
+            );
+          }).join('');
+
+          bindActionButtonsWithin(listEl);
+        }
+
+        // =====================================================================
+        // INICIAR CARREIRA AOS 17 ANOS
+        // =====================================================================
+        function startCareer(cfg) {
+          var lg = getLeagueObj(cfg.leagueId);
+          var tier = getTierObj(cfg.leagueId, cfg.tierKey);
+          var club = getClubStrictlyInTier(cfg.leagueId, cfg.tierKey, cfg.clubId);
+
+          var baseAttr = cfg.tierKey === 'elite' ? 74 : cfg.tierKey === 'inferior' ? 66 : cfg.tierKey === 'base' ? 59 : 54;
+          var isFwd = cfg.pos === 'Atacante' || cfg.pos === 'Avançado';
+          var isMid = cfg.pos === 'Meio-Campo' || cfg.pos === 'Médio';
+          var isDef = cfg.pos === 'Defensor' || cfg.pos === 'Defesa';
+
+          var attrs = {
+            chute: baseAttr + (isFwd ? 5 : isMid ? 2 : 0),
+            passe: baseAttr + (isMid ? 5 : isFwd ? 1 : 2),
+            drible: baseAttr + (isFwd || isMid ? 4 : 1),
+            fisico: baseAttr + (isDef || (!isFwd && !isMid) ? 5 : 2)
+          };
+
+          var ovr = computeOvr(attrs, 17);
+          var mktVal = calcMarketValue(ovr, 17, tier.elite);
+
+          state = {
+            nome: cfg.nome,
+            pos: cfg.pos,
+            pais: cfg.pais,
+            leagueId: lg.id,
+            tierKey: tier.key,
+            clubId: club.id,
+            team: club.id,
+            lockedClubId: club.id,
+
+            idade: 17,
+            ano: 2026,
+            jornada: 1,
+            energia: 100,
+            restUses: MAX_REST_USES,
+            restRechargeSec: 0,
+            midSeasonBoostClaimed: false,
+            lateSeasonTightFlagged: false,
+
+            saldo: cfg.tierKey === 'elite' ? 18000 : cfg.tierKey === 'inferior' ? 8500 : 4200,
+            salarioSemanal: tier.salarioBase,
+            contratoAnos: 2,
+            seguidores: cfg.tierKey === 'elite' ? 25000 : 1800,
+
+            attrs: attrs,
+            ovr: ovr,
+            peakOvr: ovr,
+            valorMercado: mktVal,
+            maxValorMercado: mktVal,
+
+            tabela: buildIsolatedStandings(lg.id, tier.key, club.id),
+            copaAtiva: true,
+            copaFase: 'Oitavas de Final',
+            continentalAtivo: Boolean(tier.elite),
+            continentalFase: 'Fase de Grupos',
+
+            golsTemporada: 0,
+            assistTemporada: 0,
+            totalJogos: 0,
+            totalGols: 0,
+            totalAssist: 0,
+
+            ultimaPartida: null,
+            propostas: [],
+            clubeHistorico: [
+              {
+                clubeId: club.id,
+                clubeNome: club.nome,
+                sigla: club.sigla,
+                c1: club.c1,
+                c2: club.c2,
+                ligaNome: lg.nome,
+                escalaoNome: tier.nome,
+                idadeIni: 17,
+                idadeFim: 17,
+                jogos: 0,
+                golos: 0
+              }
+            ],
+            trofeus: [],
+            bolasDeOuro: 0,
+            itensComprados: [],
+            aposentado: false
+          };
+
+          currentTab = 'jogar';
+          matchIntensity = 'normal';
+
+          var createEl = document.getElementById('screen-create');
+          var gameEl = document.getElementById('screen-game');
+          var navEl = document.getElementById('bottom-nav');
+          if (createEl) createEl.classList.add('hidden');
+          if (gameEl) gameEl.classList.remove('hidden');
+          if (navEl) navEl.classList.remove('hidden');
+
+          if (typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
+
+          SFX.unlock();
+          SFX.whistle();
+          showBanner('Bem-vindo ao ' + club.nome + ' (' + tier.nome + ')!', 'success');
+          renderGameScreen();
+        }
+
+        // =====================================================================
+        // RECARGA DE 90s APÓS ESGOTAR OS 10 USOS DE DESCANSO
+        // =====================================================================
+        function ensureRechargeTimer() {
+          if (cooldownInterval) {
+            clearInterval(cooldownInterval);
+            cooldownInterval = null;
+          }
+          if (!state || state.aposentado) return;
+          if (state.restUses > 0 || state.restRechargeSec <= 0) return;
+
+          cooldownInterval = setInterval(function () {
+            if (!state || state.aposentado) {
+              clearInterval(cooldownInterval);
+              cooldownInterval = null;
+              return;
+            }
+            if (state.restUses === 0 && state.restRechargeSec > 0) {
+              state.restRechargeSec -= 1;
+              if (state.restRechargeSec <= 0) {
+                state.restRechargeSec = 0;
+                state.restUses = MAX_REST_USES;
+                clearInterval(cooldownInterval);
+                cooldownInterval = null;
+                SFX.trophy();
+                showBanner('10 usos gratuitos de Descanso recarregados!', 'success');
+                renderGameScreen();
+              } else {
+                var timerEl = document.getElementById('recharge-clock');
+                if (timerEl) timerEl.textContent = formatSeconds(state.restRechargeSec);
+              }
+            }
+          }, 1000);
+        }
+
+        function formatSeconds(sec) {
+          var s = Math.max(0, Number(sec) || 0);
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+        }
+
+        // =====================================================================
+        // PARTIDAS, COPA E TORNEIO CONTINENTAL
+        // =====================================================================
+        function getOpponentForRound() {
+          var lockedId = state.lockedClubId || state.clubId;
+          var rivals = state.tabela.filter(function (r) { return r.clubeId !== lockedId; });
+          return rivals[(state.jornada - 1) % Math.max(1, rivals.length)] || rivals[0];
+        }
+
+        function playMatch() {
+          if (!state || state.aposentado) return;
+          if (state.jornada > SEASON_ROUNDS) {
+            openSeasonSummaryModal();
+            return;
+          }
+
+          var lockedClubId = state.lockedClubId || state.clubId;
+          state.clubId = lockedClubId;
+          state.team = lockedClubId;
+
+          var drain = matchIntensity === 'alta' ? 6 : 5;
+          if (state.energia < drain) {
+            SFX.warn();
+            showBanner('Energia baixa (' + state.energia + '%). Faça 1 Descanso ou 1 Compra de Energia.', 'warn');
+            return;
+          }
+
+          var lg = getLeagueObj(state.leagueId);
+          var tier = getTierObj(state.leagueId, state.tierKey);
+          var myClub = findPlayerCurrentClubSnapshot();
+          var opp = getOpponentForRound();
+
+          var isCupRound = state.copaAtiva && (state.jornada === 10 || state.jornada === 18 || state.jornada === 26 || state.jornada === 34);
+          var isContRound = !isCupRound && state.continentalAtivo && (state.jornada % 6 === 0);
+          var competitionName = isCupRound
+            ? (lg.copa + ' • ' + state.copaFase)
+            : isContRound
+              ? (lg.continental + ' • ' + state.continentalFase)
+              : tier.nome;
+
+          var ageMult = state.idade <= 31 ? 1.0 : clamp(1.0 - (state.idade - 31) * 0.055, 0.55, 1.0);
+          var energyMult = clamp(0.72 + (state.energia / 100) * 0.28, 0.72, 1.0);
+          var intensityBoost = matchIntensity === 'alta' ? 3.5 : matchIntensity === 'cadenciada' ? -1.5 : 0;
+
+          var myPower = (state.ovr * 0.65 + myClub.ovr * 0.35 + intensityBoost) * ageMult * energyMult;
+          var oppPower = opp.ovr + randInt(-6, 6);
+          var diff = myPower - oppPower;
+
+          var gMy = randInt(0, 2);
+          var gOpp = randInt(0, 2);
+          if (diff > 7) gMy += randInt(1, 2);
+          else if (diff > 1.5) gMy += randInt(0, 1);
+          else if (diff < -6) gOpp += randInt(1, 2);
+
+          var gChance = clamp(
+            ((state.pos === 'Atacante' || state.pos === 'Avançado') ? 0.52 : (state.pos === 'Meio-Campo' || state.pos === 'Médio') ? 0.33 : (state.pos === 'Defensor' || state.pos === 'Defesa') ? 0.14 : 0.02) +
+            (state.attrs.chute - 56) * 0.007 +
+            (matchIntensity === 'alta' ? 0.08 : 0),
+            0.02,
+            0.85
+          ) * ageMult;
+
+          var pGoals = 0;
+          for (var i = 0; i < gMy; i++) {
+            if (Math.random() < gChance) pGoals += 1;
+          }
+          if (gMy > 0 && pGoals === 0 && state.pos !== 'Goleiro' && state.pos !== 'Guarda-Redes' && Math.random() < gChance * 0.65) {
+            pGoals = 1;
+          }
+
+          var aChance = clamp(
+            ((state.pos === 'Meio-Campo' || state.pos === 'Médio') ? 0.5 : (state.pos === 'Atacante' || state.pos === 'Avançado') ? 0.28 : 0.22) +
+            (state.attrs.passe - 56) * 0.007,
+            0.05,
+            0.8
+          ) * ageMult;
+
+          var pAssists = 0;
+          for (var j = 0; j < Math.max(1, gMy); j++) {
+            if (Math.random() < aChance && pAssists < 2) pAssists += 1;
+          }
+
+          var outcome = gMy > gOpp ? 'Vitória' : gMy < gOpp ? 'Derrota' : 'Empate';
+
+          if (isCupRound) {
+            if (gMy >= gOpp) {
+              if (state.jornada === 10) state.copaFase = 'Quartos de Final';
+              else if (state.jornada === 18) state.copaFase = 'Semifinais';
+              else if (state.jornada === 26) state.copaFase = 'Final';
+              else if (state.jornada === 34) {
+                var cupTrophy = lg.copa + ' (' + myClub.nome + ', ' + state.idade + 'a)';
+                if (state.trofeus.indexOf(cupTrophy) === -1) state.trofeus.push(cupTrophy);
+                state.saldo += 120000;
+                state.copaAtiva = false;
+                SFX.trophy();
+              }
+            } else {
+              state.copaAtiva = false;
+            }
+          } else if (isContRound) {
+            if (gMy >= gOpp) {
+              if (state.jornada === 6) state.continentalFase = 'Oitavas de Final';
+              else if (state.jornada === 12) state.continentalFase = 'Quartos de Final';
+              else if (state.jornada === 24) state.continentalFase = 'Semifinais';
+              else if (state.jornada === 30) state.continentalFase = 'Final Continental';
+              else if (state.jornada === 36) {
+                var contTrophy = lg.continental + ' (' + myClub.nome + ', ' + state.idade + 'a)';
+                if (state.trofeus.indexOf(contTrophy) === -1) state.trofeus.push(contTrophy);
+                state.saldo += 350000;
+                state.continentalAtivo = false;
+                SFX.trophy();
+              }
+            } else if (state.jornada >= 18) {
+              state.continentalAtivo = false;
+            }
+          } else {
+            var rowMe = state.tabela.find(function (r) { return r.clubeId === myClub.id; });
+            var rowOpp = state.tabela.find(function (r) { return r.clubeId === opp.clubeId; });
+            if (rowMe && rowOpp) {
+              rowMe.j += 1;
+              rowMe.gp += gMy;
+              rowMe.gc += gOpp;
+              rowOpp.j += 1;
+              rowOpp.gp += gOpp;
+              rowOpp.gc += gMy;
+
+              if (gMy > gOpp) {
+                rowMe.v += 1;
+                rowMe.pts += 3;
+                rowOpp.d += 1;
+              } else if (gMy < gOpp) {
+                rowMe.d += 1;
+                rowOpp.v += 1;
+                rowOpp.pts += 3;
+              } else {
+                rowMe.e += 1;
+                rowMe.pts += 1;
+                rowOpp.e += 1;
+                rowOpp.pts += 1;
+              }
+            }
+
+            var others = state.tabela.filter(function (r) { return r.clubeId !== myClub.id && r.clubeId !== opp.clubeId; });
+            for (var k = 0; k + 1 < others.length; k += 2) {
+              var a = others[k];
+              var b = others[k + 1];
+              var ga = randInt(0, 3);
+              var gb = randInt(0, 3);
+              a.j += 1; b.j += 1;
+              a.gp += ga; a.gc += gb;
+              b.gp += gb; b.gc += ga;
+              if (ga > gb) { a.v += 1; a.pts += 3; b.d += 1; }
+              else if (gb > ga) { b.v += 1; b.pts += 3; a.d += 1; }
+              else { a.e += 1; a.pts += 1; b.e += 1; b.pts += 1; }
+            }
+          }
+
+          if (gMy > gOpp) SFX.goal();
+          else SFX.click();
+
+          state.energia = clamp(state.energia - drain, 0, 100);
+          state.golsTemporada += pGoals;
+          state.assistTemporada += pAssists;
+          state.totalJogos += 1;
+          state.totalGols += pGoals;
+          state.totalAssist += pAssists;
+
+          var weekIncome = state.salarioSemanal + pGoals * 450 + pAssists * 250 + (gMy > gOpp ? 750 : 0);
+          state.saldo += weekIncome;
+          state.seguidores += 220 + pGoals * 500 + pAssists * 260 + (tier.elite ? 800 : 0);
+
+          var lastHist = state.clubeHistorico[state.clubeHistorico.length - 1];
+          if (lastHist) {
+            lastHist.jogos += 1;
+            lastHist.golos += pGoals;
+            lastHist.idadeFim = state.idade;
+          }
+
+          var nota = clamp(Number((6.4 + pGoals * 1.1 + pAssists * 0.75 + (gMy > gOpp ? 0.5 : gMy < gOpp ? -0.3 : 0)).toFixed(1)), 5.0, 10.0);
+
+          state.ultimaPartida = {
+            comp: competitionName,
+            placar: myClub.nome + ' ' + gMy + ' x ' + gOpp + ' ' + opp.nome + ' (' + outcome + ')',
+            nota: nota.toFixed(1),
+            resumo: pGoals + ' gol(s) • ' + pAssists + ' assistência(s) • -' + drain + '% energia • +' + fmtMoney(weekIncome)
+          };
+
+          if (state.jornada % 8 === 0 && state.propostas.length < 3 && Math.random() < 0.55) {
+            generateTransferOffer(false);
+          }
+
+          if (state.jornada >= SEASON_ROUNDS) {
+            state.jornada = SEASON_ROUNDS + 1;
+            if (state.propostas.length < 2) generateTransferOffer(false);
+            renderGameScreen();
+            openSeasonSummaryModal();
+            return;
+          }
+
+          state.jornada += 1;
+
+          // Meio do ano (rodada 19): reforço + 1 recarga única cobre a janela
+          if (state.jornada === 19 && !state.midSeasonBoostClaimed) {
+            state.midSeasonBoostClaimed = true;
+            state.energia = clamp(state.energia + 25, 0, 100);
+            SFX.rest();
+            showBanner('Meio do ano (R19): +25% bônus! Se precisar, 1 descanso ou 1 compra resolve.', 'info');
+            renderGameScreen();
+            return;
+          }
+
+          // Quase no fim da temporada (rodada 33): 1 única ação de recarga cobre até o fim
+          if (state.jornada === 33 && !state.lateSeasonTightFlagged) {
+            state.lateSeasonTightFlagged = true;
+            state.energia = clamp(state.energia - 4, 0, 100);
+            showBanner('Reta final (R33): 1 Descanso (+40%) ou 1 Compra (+50%) basta até o fim do ano!', 'warn');
+            renderGameScreen();
+            return;
+          }
+
+          showBanner(outcome + ' ' + gMy + 'x' + gOpp + ' • +' + fmtMoney(weekIncome), gMy > gOpp ? 'success' : 'info');
+          renderGameScreen();
+        }
+
+        // =====================================================================
+        // DESCANSO (10 USOS A +40%, RECARGA 90s) E COMPRA DIRETA (+50%)
+        // =====================================================================
+        function triggerFreeRest() {
+          if (!state || state.aposentado) return;
+          if (state.energia >= 95) {
+            showBanner('A energia já está quase cheia (' + state.energia + '%)!', 'info');
+            return;
+          }
+          if (state.restUses <= 0) {
+            SFX.warn();
+            showBanner('Sem usos gratuitos. Aguarde ' + formatSeconds(state.restRechargeSec) + ' ou compre Energia com 1 toque.', 'warn');
+            return;
+          }
+
+          state.energia = clamp(state.energia + REST_ENERGY_GAIN, 0, 100);
+          state.restUses -= 1;
+
+          if (state.restUses === 0) {
+            state.restRechargeSec = REST_RECHARGE_SEC;
+            ensureRechargeTimer();
+            showBanner('+' + REST_ENERGY_GAIN + '% Energia! Usos esgotados: recarga de 90s iniciada.', 'warn');
+          } else {
+            showBanner('1 Descanso feito: +' + REST_ENERGY_GAIN + '% Energia (' + state.energia + '%). Não precisa repetir!', 'success');
+          }
+          SFX.rest();
+          renderGameScreen();
+        }
+
+        function buyEnergyBoost() {
+          if (!state || state.aposentado) return;
+          if (state.energia >= 95) {
+            showBanner('A energia já está cheia (' + state.energia + '%)!', 'info');
+            return;
+          }
+          if (state.saldo < BUY_ENERGY_COST) {
+            SFX.warn();
+            showBanner('Saldo insuficiente (' + fmtMoney(BUY_ENERGY_COST) + ').', 'danger');
+            return;
+          }
+
+          state.saldo -= BUY_ENERGY_COST;
+          state.energia = clamp(state.energia + BUY_ENERGY_GAIN, 0, 100);
+          SFX.trophy();
+          showBanner('1 Compra feita: +' + BUY_ENERGY_GAIN + '% Energia (' + state.energia + '%). Pronto para jogar!', 'success');
+          renderGameScreen();
+        }
+
+        // =====================================================================
+        // TREINO
+        // =====================================================================
+        function runTraining(attrKey) {
+          if (!state || state.aposentado) return;
+          var labels = { chute: 'Finalização', passe: 'Passe', drible: 'Drible', fisico: 'Físico' };
+          var lbl = labels[attrKey] || 'Atributo';
+          var costEnergy = 8;
+          var costMoney = 900;
+
+          if (state.energia < costEnergy) {
+            SFX.warn();
+            showBanner('Energia insuficiente para treinar (' + state.energia + '%).', 'warn');
+            return;
+          }
+          if (state.saldo < costMoney) {
+            SFX.warn();
+            showBanner('Saldo insuficiente para treino (' + fmtMoney(costMoney) + ').', 'danger');
+            return;
+          }
+
+          state.energia = clamp(state.energia - costEnergy, 0, 100);
+          state.saldo -= costMoney;
+
+          var oldVal = state.attrs[attrKey];
+          var gain = state.idade >= 32 ? (Math.random() < 0.45 ? 1 : 0) : 1;
+          state.attrs[attrKey] = clamp(oldVal + gain, 40, 99);
+
+          var tier = getTierObj(state.leagueId, state.tierKey);
+          state.ovr = computeOvr(state.attrs, state.idade);
+          if (state.ovr > state.peakOvr) state.peakOvr = state.ovr;
+          state.valorMercado = calcMarketValue(state.ovr, state.idade, tier.elite);
+          if (state.valorMercado > state.maxValorMercado) state.maxValorMercado = state.valorMercado;
+
+          SFX.train();
+          showBanner(
+            gain > 0
+              ? ('Treino de ' + lbl + ': +1 (' + state.attrs[attrKey] + ') • OVR ' + state.ovr)
+              : ('Treino de ' + lbl + ' mantido aos ' + state.idade + ' anos • OVR ' + state.ovr),
+            gain > 0 ? 'success' : 'info'
+          );
+          renderGameScreen();
+        }
+
+        // =====================================================================
+        // PROPOSTAS DE TRANSFERÊNCIA (ACEITAR / RECUSAR — SEM TROCA FORÇADA)
+        // =====================================================================
+        function generateTransferOffer(notifyUser) {
+          if (!state || state.aposentado) return;
+          var lockedClubId = state.lockedClubId || state.clubId;
+          var candidates = [];
+
+          Object.keys(WORLD_LEAGUES).forEach(function (lgKey) {
+            var lg = WORLD_LEAGUES[lgKey];
+            TIER_ORDER.forEach(function (tKey) {
+              var tr = lg.escaloes[tKey];
+              tr.clubes.forEach(function (c) {
+                if (c.id !== lockedClubId && c.ovr >= state.ovr - 5 && c.ovr <= state.ovr + 9) {
+                  candidates.push({
+                    leagueId: lg.id,
+                    leagueName: lg.nome,
+                    tierKey: tr.key,
+                    tierName: tr.nome,
+                    elite: tr.elite,
+                    salarioBase: tr.salarioBase,
+                    clube: c
+                  });
+                }
+              });
+            });
+          });
+
+          if (!candidates.length) {
+            var fallbackTier = getTierObj(state.leagueId, state.tierKey);
+            var fallbackClub = fallbackTier.clubes.find(function (c) { return c.id !== lockedClubId; }) || fallbackTier.clubes[0];
+            candidates.push({
+              leagueId: state.leagueId,
+              leagueName: getLeagueObj(state.leagueId).nome,
+              tierKey: fallbackTier.key,
+              tierName: fallbackTier.nome,
+              elite: fallbackTier.elite,
+              salarioBase: fallbackTier.salarioBase,
+              clube: fallbackClub
+            });
+          }
+
+          var pick = pickRandom(candidates);
+          var alreadyOffered = state.propostas.some(function (p) { return p.clubeId === pick.clube.id; });
+          if (alreadyOffered) {
+            if (notifyUser) showBanner('Nenhuma proposta nova disponível neste momento.', 'info');
+            return;
+          }
+
+          var offerSalary = Math.round(pick.salarioBase * (0.92 + clamp((state.ovr - 60) * 0.015, 0, 0.55)));
+          var signingBonus = Math.round(offerSalary * 2.5);
+
+          state.propostas.push({
+            id: 'offer_' + Date.now() + '_' + randInt(100, 999),
+            leagueId: pick.leagueId,
+            leagueName: pick.leagueName,
+            tierKey: pick.tierKey,
+            tierName: pick.tierName,
+            elite: pick.elite,
+            clubeId: pick.clube.id,
+            clubeNome: pick.clube.nome,
+            sigla: pick.clube.sigla,
+            ovr: pick.clube.ovr,
+            c1: pick.clube.c1,
+            c2: pick.clube.c2,
+            salario: offerSalary,
+            bonus: signingBonus
+          });
+
+          if (state.propostas.length > 4) state.propostas.shift();
+          SFX.transfer();
+          if (notifyUser) showBanner('Nova proposta do ' + pick.clube.nome + '!', 'success');
+        }
+
+        // ÚNICO ponto em todo o jogo autorizado a alterar o clube do jogador
+        function acceptTransferOffer(offerId) {
+          if (!state || state.aposentado) return;
+          var idx = state.propostas.findIndex(function (p) { return p.id === offerId; });
+          if (idx === -1) return;
+          var offer = state.propostas[idx];
+          state.propostas.splice(idx, 1);
+
+          var leagueChanged = offer.leagueId !== state.leagueId || offer.tierKey !== state.tierKey;
+          state.leagueId = offer.leagueId;
+          state.tierKey = offer.tierKey;
+          state.clubId = offer.clubeId;
+          state.team = offer.clubeId;
+          state.lockedClubId = offer.clubeId;
+          state.salarioSemanal = offer.salario;
+          state.saldo += offer.bonus;
+          state.continentalAtivo = Boolean(offer.elite);
+
+          if (leagueChanged) {
+            state.tabela = buildIsolatedStandings(state.leagueId, state.tierKey, state.lockedClubId);
+            state.jornada = 1;
+            state.golsTemporada = 0;
+            state.assistTemporada = 0;
+          } else {
+            state.tabela.forEach(function (r) { r.isMe = r.clubeId === state.lockedClubId; });
+          }
+
+          state.clubeHistorico.push({
+            clubeId: offer.clubeId,
+            clubeNome: offer.clubeNome,
+            sigla: offer.sigla,
+            c1: offer.c1,
+            c2: offer.c2,
+            ligaNome: offer.leagueName,
+            escalaoNome: offer.tierName,
+            idadeIni: state.idade,
+            idadeFim: state.idade,
+            jogos: 0,
+            golos: 0
+          });
+
+          SFX.trophy();
+          showBanner('Transferido para o ' + offer.clubeNome + '! +' + fmtMoney(offer.bonus) + ' de luvas.', 'success');
+          renderGameScreen();
+        }
+
+        function rejectTransferOffer(offerId) {
+          if (!state) return;
+          var idx = state.propostas.findIndex(function (p) { return p.id === offerId; });
+          if (idx === -1) return;
+          var rejected = state.propostas[idx];
+          state.propostas.splice(idx, 1);
+          SFX.reject();
+          showBanner('Proposta do ' + rejected.clubeNome + ' recusada.', 'info');
+          renderGameScreen();
+        }
+
+        // =====================================================================
+        // FIM DE TEMPORADA (BLOQUEIO TOTAL DE TROCA AUTOMÁTICA) & APOSENTADORIA
+        // =====================================================================
+        function openSeasonSummaryModal() {
+          if (!state) return;
+          var overlay = document.getElementById('modal-overlay');
+          if (!overlay) return;
+
+          var lockedClubId = state.lockedClubId || state.clubId;
+          state.clubId = lockedClubId;
+          state.team = lockedClubId;
+
+          var tier = getTierObj(state.leagueId, state.tierKey);
+          var myClub = findPlayerCurrentClubSnapshot();
+          var sorted = sortTable(state.tabela);
+          var posIdx = sorted.findIndex(function (r) { return r.clubeId === myClub.id; });
+          var rank = posIdx >= 0 ? posIdx + 1 : 1;
+
+          var seasonEvents = [];
+          var championPrize = 0;
+
+          if (rank === 1) {
+            var titleStr = tier.trofeu + ' (' + myClub.nome + ', ' + state.idade + 'a)';
+            if (state.trofeus.indexOf(titleStr) === -1) state.trofeus.push(titleStr);
+            championPrize = tier.premio;
+            seasonEvents.push('🏆 Campeão de ' + tier.nome + '! Prêmio: +' + fmtMoney(championPrize));
+          } else {
+            seasonEvents.push('📊 Terminou em ' + rank + 'º lugar em ' + tier.nome + '.');
+          }
+
+          var nextTierKey = null;
+
+          if (rank <= 2 && tier.key !== 'elite') {
+            if (tier.key === 'varzea') nextTierKey = 'base';
+            else if (tier.key === 'base') nextTierKey = 'inferior';
+            else if (tier.key === 'inferior') nextTierKey = 'elite';
+            if (nextTierKey) {
+              seasonEvents.push('⬆️ Acesso garantido para ' + getTierObj(state.leagueId, nextTierKey).nome + ' (sem troca de time!).');
+            }
+          } else if (rank >= sorted.length - 1 && tier.key !== 'varzea') {
+            if (tier.key === 'elite') nextTierKey = 'inferior';
+            else if (tier.key === 'inferior') nextTierKey = 'base';
+            else if (tier.key === 'base') nextTierKey = 'varzea';
+            if (nextTierKey) {
+              seasonEvents.push('⬇️ Rebaixamento para ' + getTierObj(state.leagueId, nextTierKey).nome + ' (sem troca de time!).');
+            }
+          }
+
+          var wonBallon = false;
+          if (tier.elite && (state.ovr >= 86 || (rank === 1 && state.golsTemporada + state.assistTemporada >= 16))) {
+            wonBallon = true;
+            state.bolasDeOuro += 1;
+            var bdStr = 'Bola de Ouro (' + state.ano + ', ' + state.idade + 'a)';
+            if (state.trofeus.indexOf(bdStr) === -1) state.trofeus.push(bdStr);
+            seasonEvents.push('🌕 Venceu a Bola de Ouro na Elite!');
+          }
+
+          seasonEvents.push('🔒 Clube travado no ' + myClub.nome + ': nunca muda de time sozinho na virada do ano.');
+
+          seasonModalData = {
+            championPrize: championPrize,
+            nextTierKey: nextTierKey,
+            wonBallon: wonBallon,
+            preservedClubId: lockedClubId
+          };
+
+          SFX.trophy();
+
+          overlay.innerHTML =
+            '<div class="card-box fade-slide w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">' +
+              '<div class="text-center space-y-1">' +
+                '<p class="text-xs font-black uppercase tracking-wider text-emerald-400">Fim da Temporada ' + state.ano + '</p>' +
+                '<h2 class="text-xl font-black text-white">Resumo • ' + state.idade + ' Anos</h2>' +
+                '<p class="text-xs text-slate-400">' + esc(myClub.nome) + ' • ' + esc(tier.nome) + '</p>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-3 gap-2 text-center">' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] text-slate-400">Posição</p>' +
+                  '<p class="text-base font-black text-emerald-400">' + rank + 'º</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] text-slate-400">Gols</p>' +
+                  '<p class="text-base font-black text-white">' + state.golsTemporada + '</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] text-slate-400">Assistências</p>' +
+                  '<p class="text-base font-black text-sky-400">' + state.assistTemporada + '</p>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">' +
+                seasonEvents.map(function (ev) { return '<p>• ' + esc(ev) + '</p>'; }).join('') +
+              '</div>' +
+
+              '<button id="btn-advance-year" type="button" data-action="advance-next-year" class="w-full py-3.5 px-4 rounded-2xl btn-primary text-white font-black text-sm">' +
+                (state.idade >= 37 ? 'Encerrar Carreira aos 37 Anos →' : ('Avançar para ' + (state.idade + 1) + ' Anos (' + (state.ano + 1) + ') →')) +
+              '</button>' +
+            '</div>';
+
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          bindActionButtonsWithin(overlay);
+        }
+
+        // Bloqueio total de troca automática de clube na virada do ano/temporada
+        function advanceToNextYear() {
+          if (!state) return;
+          var lockedClubId = state.lockedClubId || state.clubId;
+          var info = seasonModalData || { championPrize: 0, nextTierKey: null, wonBallon: false };
+          state.saldo += info.championPrize || 0;
+
+          if (state.idade >= 37) {
+            state.clubId = lockedClubId;
+            state.team = lockedClubId;
+            state.aposentado = true;
+            closeModalOverlay();
+            currentTab = 'carreira';
+            renderGameScreen();
+            openRetirementModal();
+            return;
+          }
+
+          state.idade += 1;
+          state.ano += 1;
+          state.jornada = 1;
+
+          // Reinício anual de energia a 100% no início de cada ano
+          state.energia = 100;
+          state.midSeasonBoostClaimed = false;
+          state.lateSeasonTightFlagged = false;
+
+          if (info.nextTierKey) {
+            state.tierKey = info.nextTierKey;
+            var newTier = getTierObj(state.leagueId, state.tierKey);
+            state.salarioSemanal = newTier.salarioBase;
+            state.continentalAtivo = Boolean(newTier.elite);
+          }
+
+          var currentTier = getTierObj(state.leagueId, state.tierKey);
+          var preservedClub = findPlayerCurrentClubSnapshot();
+
+          // Preserva rigorosamente o clube atual do jogador (nunca troca sozinho)
+          state.clubId = lockedClubId;
+          state.team = lockedClubId;
+          state.lockedClubId = lockedClubId;
+
+          state.tabela = buildIsolatedStandings(state.leagueId, state.tierKey, lockedClubId);
+          var hasPlayerRow = state.tabela.some(function (r) { return r.clubeId === lockedClubId; });
+          if (!hasPlayerRow && preservedClub) {
+            state.tabela.push({
+              clubeId: lockedClubId,
+              nome: preservedClub.nome,
+              sigla: preservedClub.sigla,
+              ovr: preservedClub.ovr,
+              c1: preservedClub.c1,
+              c2: preservedClub.c2,
+              j: 0,
+              v: 0,
+              e: 0,
+              d: 0,
+              gp: 0,
+              gc: 0,
+              pts: 0,
+              isMe: true
+            });
+          } else {
+            state.tabela.forEach(function (r) { r.isMe = r.clubeId === lockedClubId; });
+          }
+
+          state.copaAtiva = true;
+          state.copaFase = 'Oitavas de Final';
+          state.continentalAtivo = Boolean(currentTier.elite);
+          state.continentalFase = 'Fase de Grupos';
+          state.golsTemporada = 0;
+          state.assistTemporada = 0;
+
+          state.ovr = computeOvr(state.attrs, state.idade);
+          if (state.ovr > state.peakOvr) state.peakOvr = state.ovr;
+          state.valorMercado = calcMarketValue(state.ovr, state.idade, currentTier.elite);
+          if (state.valorMercado > state.maxValorMercado) state.maxValorMercado = state.valorMercado;
+
+          var lastHist = state.clubeHistorico[state.clubeHistorico.length - 1];
+          if (lastHist && lastHist.clubeId === lockedClubId && lastHist.escalaoNome === currentTier.nome) {
+            lastHist.idadeFim = state.idade;
+          } else if (preservedClub) {
+            state.clubeHistorico.push({
+              clubeId: lockedClubId,
+              clubeNome: preservedClub.nome,
+              sigla: preservedClub.sigla,
+              c1: preservedClub.c1,
+              c2: preservedClub.c2,
+              ligaNome: getLeagueObj(state.leagueId).nome,
+              escalaoNome: currentTier.nome,
+              idadeIni: state.idade,
+              idadeFim: state.idade,
+              jogos: 0,
+              golos: 0
+            });
+          }
+
+          if (state.propostas.length < 2) generateTransferOffer(false);
+
+          seasonModalData = null;
+          closeModalOverlay();
+          SFX.whistle();
+          showBanner('Temporada ' + state.ano + ' • ' + state.idade + ' anos • Continua no ' + (preservedClub ? preservedClub.nome : 'clube atual') + '!', 'success');
+          renderGameScreen();
+        }
+
+        function openRetirementModal() {
+          if (!state) return;
+          var overlay = document.getElementById('modal-overlay');
+          if (!overlay) return;
+
+          SFX.trophy();
+
+          overlay.innerHTML =
+            '<div class="card-box fade-slide w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">' +
+              '<div class="text-center space-y-1">' +
+                '<div class="text-3xl">🏅</div>' +
+                '<p class="text-xs font-black uppercase tracking-wider text-amber-400">Fim da Carreira • 37 Anos</p>' +
+                '<h2 class="text-xl font-black text-white">' + esc(state.nome) + '</h2>' +
+                '<p class="text-xs text-slate-400">Aposentadoria concluída após 21 temporadas (17 aos 37 anos)</p>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-2 gap-2 text-center">' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] text-slate-400">Jogos / Gols</p>' +
+                  '<p class="text-sm font-black text-white">' + state.totalJogos + ' J • ' + state.totalGols + ' G</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] text-slate-400">Pico OVR / Bolas de Ouro</p>' +
+                  '<p class="text-sm font-black text-amber-400">OVR ' + state.peakOvr + ' • ' + state.bolasDeOuro + '</p>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-1.5 max-h-40 overflow-y-auto">' +
+                '<p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Clubes na Carreira</p>' +
+                state.clubeHistorico.map(function (h) {
+                  return '<div class="flex items-center justify-between text-xs text-slate-200">' +
+                    '<span class="truncate">' + esc(h.clubeNome) + ' (' + h.idadeIni + '-' + h.idadeFim + 'a)</span>' +
+                    '<span class="text-slate-400 shrink-0">' + h.jogos + 'J • ' + h.golos + 'G</span>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+
+              '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-1 max-h-32 overflow-y-auto">' +
+                '<p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Títulos Conquistados (' + state.trofeus.length + ')</p>' +
+                (state.trofeus.length
+                  ? state.trofeus.map(function (t) { return '<p class="text-xs text-amber-200">🏆 ' + esc(t) + '</p>'; }).join('')
+                  : '<p class="text-xs text-slate-400">Nenhum troféu conquistado.</p>') +
+              '</div>' +
+
+              '<div class="grid grid-cols-2 gap-2">' +
+                '<button id="btn-retire-view-tab" type="button" data-action="close-modal" class="py-3 px-3 rounded-2xl bg-slate-800 text-white text-xs font-extrabold">Ver Resumo na Aba</button>' +
+                '<button id="btn-retire-new-career" type="button" data-action="new-career" class="py-3 px-3 rounded-2xl btn-primary text-white text-xs font-black">Nova Carreira (17a)</button>' +
+              '</div>' +
+            '</div>';
+
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          bindActionButtonsWithin(overlay);
+        }
+
+        // =====================================================================
+        // RENDERIZAÇÃO DA TELA PRINCIPAL DA CARREIRA
+        // =====================================================================
+        function renderGameScreen() {
+          if (!state) return;
+          var root = document.getElementById('screen-game');
+          if (!root) return;
+
+          var lockedClubId = state.lockedClubId || state.clubId;
+          state.clubId = lockedClubId;
+          state.team = lockedClubId;
+
+          var lg = getLeagueObj(state.leagueId);
+          var tier = getTierObj(state.leagueId, state.tierKey);
+          var myClub = findPlayerCurrentClubSnapshot();
+
+          var sorted = sortTable(state.tabela);
+          var myRankIdx = sorted.findIndex(function (r) { return r.clubeId === myClub.id; });
+          var myRank = myRankIdx >= 0 ? myRankIdx + 1 : 1;
+          var opp = getOpponentForRound();
+
+          var ageNote = state.idade > 31
+            ? ('Declínio gradual ativo (' + state.idade + '/37 anos)')
+            : ('Evolução ativa (' + state.idade + '/37 anos)');
+
+          var completedRounds = clamp((Number(state.jornada) || 1) - 1, 0, SEASON_ROUNDS);
+          var yearProgressPct = Math.round((completedRounds / SEASON_ROUNDS) * 100);
+          var displayRound = Math.min(Number(state.jornada) || 1, SEASON_ROUNDS);
+
+          var headerHtml =
+            '<div class="card-box rounded-3xl p-4 space-y-3.5">' +
+              '<div class="flex items-start justify-between gap-2.5">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  renderCrest(myClub, 'w-12 h-12') +
+                  '<div class="min-w-0">' +
+                    '<h2 class="text-base sm:text-lg font-black text-white leading-tight">' + esc(state.nome) + '</h2>' +
+                    '<div class="flex flex-wrap items-center gap-1.5 mt-1">' +
+                      '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-300">' + esc(state.pos) + '</span>' +
+                      '<span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-black text-amber-300">' + state.idade + ' anos</span>' +
+                      '<span class="text-[11px] text-slate-400">' + lg.bandeira + ' ' + esc(myClub.nome) + ' • ' + esc(tier.nome) + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<div class="text-right mr-1">' +
+                    '<p class="text-[10px] font-bold uppercase text-slate-400">OVR</p>' +
+                    '<p class="text-xl font-black text-emerald-400 leading-none">' + state.ovr + '</p>' +
+                  '</div>' +
+                  '<button id="btn-mute-game" type="button" data-action="toggle-audio-quick" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-sm" title="Som">' +
+                    (SFX.isAnySoundOn() ? '🔊' : '🔇') +
+                  '</button>' +
+                  '<button id="btn-open-settings-game" type="button" data-action="open-settings" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-sm" title="Configurações">' +
+                    '⚙️' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] font-bold text-slate-400">Idade</p>' +
+                  '<p class="text-xs sm:text-sm font-black text-white mt-0.5">' + state.idade + ' / 37 anos</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5">' +
+                  '<div class="flex items-center justify-between gap-1 text-[10px] font-bold text-slate-400">' +
+                    '<span>Energia</span>' +
+                    '<span class="font-black text-emerald-400">' + state.energia + '%</span>' +
+                  '</div>' +
+                  '<div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mt-1.5">' +
+                    '<div class="h-full bg-emerald-400 transition-all duration-200" style="width:' + clamp(state.energia, 0, 100) + '%"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] font-bold text-slate-400">Saldo</p>' +
+                  '<p class="text-xs sm:text-sm font-black text-amber-300 mt-0.5">' + fmtMoney(state.saldo) + '</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5">' +
+                  '<p class="text-[10px] font-bold text-slate-400">Valor</p>' +
+                  '<p class="text-xs sm:text-sm font-black text-sky-300 mt-0.5">' + fmtMoney(state.valorMercado) + '</p>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5 border-t border-slate-800/80">' +
+                '<span>' + esc(ageNote) + '</span>' +
+                '<span>Temporada ' + state.ano + ' • Rodada ' + displayRound + '/' + SEASON_ROUNDS + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card-box rounded-3xl p-4 space-y-2.5">' +
+              '<div class="flex items-center justify-between gap-2 text-xs">' +
+                '<span class="font-bold text-slate-300">Progresso do Ano</span>' +
+                '<span class="font-black text-emerald-400">' + yearProgressPct + '% concluído</span>' +
+              '</div>' +
+              '<div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">' +
+                '<div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-200" style="width:' + clamp(yearProgressPct, 0, 100) + '%"></div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[11px] text-slate-400">' +
+                '<span>Temporada ' + state.ano + ' • ' + state.idade + ' anos</span>' +
+                '<span>Rodada ' + displayRound + ' de ' + SEASON_ROUNDS + '</span>' +
+              '</div>' +
+            '</div>';
+
+          var tabBodyHtml = '';
+
+          if (currentTab === 'jogar') {
+            var nextRoundLabel = state.jornada <= SEASON_ROUNDS
+              ? ('Temporada ' + state.ano + ' • ' + state.idade + ' anos • Rodada ' + state.jornada + '/' + SEASON_ROUNDS)
+              : ('Temporada ' + state.ano + ' concluída');
+
+            var restBtnLabel = state.restUses > 0
+              ? ('🛌 Descansar (+' + REST_ENERGY_GAIN + '%) • 1x [' + state.restUses + '/' + MAX_REST_USES + ']')
+              : ('⏳ Recarga <span id="recharge-clock">' + formatSeconds(state.restRechargeSec) + '</span>');
+
+            var lastMatchBox = state.ultimaPartida
+              ? ('<div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 space-y-1">' +
+                  '<div class="flex items-center justify-between text-[11px]">' +
+                    '<span class="font-extrabold text-emerald-400">' + esc(state.ultimaPartida.comp) + '</span>' +
+                    '<span class="font-black text-amber-300">Nota ' + esc(state.ultimaPartida.nota) + '</span>' +
+                  '</div>' +
+                  '<p class="text-xs font-extrabold text-white">' + esc(state.ultimaPartida.placar) + '</p>' +
+                  '<p class="text-[11px] text-slate-400">' + esc(state.ultimaPartida.resumo) + '</p>' +
+                '</div>')
+              : '';
+
+            var matchCard =
+              '<div class="card-box rounded-3xl p-4 space-y-3.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">' + esc(nextRoundLabel) + '</span>' +
+                  '<span class="text-[11px] font-bold text-slate-400">Salário ' + fmtMoney(state.salarioSemanal) + '/sem</span>' +
+                '</div>' +
+
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex items-center justify-between gap-2">' +
+                  '<div class="flex items-center gap-2.5 min-w-0">' +
+                    renderCrest(myClub, 'w-11 h-11') +
+                    '<div class="min-w-0">' +
+                      '<p class="text-xs sm:text-sm font-black text-white truncate">' + esc(myClub.nome) + '</p>' +
+                      '<p class="text-[10px] text-slate-400">OVR ' + myClub.ovr + ' • ' + state.idade + 'a</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<span class="text-xs font-black px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 shrink-0">VS</span>' +
+                  '<div class="flex items-center gap-2.5 min-w-0 text-right">' +
+                    '<div class="min-w-0">' +
+                      '<p class="text-xs sm:text-sm font-black text-white truncate">' + esc(opp.nome) + '</p>' +
+                      '<p class="text-[10px] text-slate-400">OVR ' + opp.ovr + '</p>' +
+                    '</div>' +
+                    renderCrest(opp, 'w-11 h-11') +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="grid grid-cols-3 gap-2">' +
+                  '<button id="btn-int-cadenciada" type="button" data-action="set-intensity" data-value="cadenciada" class="opt-btn ' + (matchIntensity === 'cadenciada' ? 'is-active' : 'bg-slate-900 border-slate-800 text-slate-300') + ' rounded-2xl border p-2 text-center">' +
+                    '<div class="text-xs font-extrabold">Cadenciada</div>' +
+                    '<div class="text-[10px] text-slate-400">-5% Energia</div>' +
+                  '</button>' +
+                  '<button id="btn-int-normal" type="button" data-action="set-intensity" data-value="normal" class="opt-btn ' + (matchIntensity === 'normal' ? 'is-active' : 'bg-slate-900 border-slate-800 text-slate-300') + ' rounded-2xl border p-2 text-center">' +
+                    '<div class="text-xs font-extrabold">Equilibrada</div>' +
+                    '<div class="text-[10px] text-slate-400">-5% Energia</div>' +
+                  '</button>' +
+                  '<button id="btn-int-alta" type="button" data-action="set-intensity" data-value="alta" class="opt-btn ' + (matchIntensity === 'alta' ? 'is-active' : 'bg-slate-900 border-slate-800 text-slate-300') + ' rounded-2xl border p-2 text-center">' +
+                    '<div class="text-xs font-extrabold">Intensa</div>' +
+                    '<div class="text-[10px] text-slate-400">-6% • +Gols</div>' +
+                  '</button>' +
+                '</div>' +
+
+                (state.jornada <= SEASON_ROUNDS && !state.aposentado
+                  ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                      '<button id="btn-play-match" type="button" data-action="play-match" class="sm:col-span-2 py-3.5 px-4 rounded-2xl btn-primary text-white font-black text-sm sm:text-base">' +
+                        '⚽ Jogar Partida' +
+                      '</button>' +
+                      '<button id="btn-free-rest" type="button" data-action="free-rest" class="py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/35 text-xs font-extrabold text-emerald-300">' +
+                        restBtnLabel +
+                      '</button>' +
+                      '<button id="btn-buy-energy" type="button" data-action="buy-energy" class="py-3 px-3 rounded-2xl btn-amber text-slate-950 text-xs font-black">' +
+                        '⚡ Comprar +' + BUY_ENERGY_GAIN + '% (' + fmtMoney(BUY_ENERGY_COST) + ') • 1x' +
+                      '</button>' +
+                    '</div>'
+                  : state.aposentado
+                    ? '<button id="btn-open-retirement" type="button" data-action="open-retirement" class="w-full py-3.5 px-4 rounded-2xl btn-amber text-slate-950 font-black text-sm">🏅 Ver Resumo da Aposentadoria (37 Anos)</button>'
+                    : '<button id="btn-open-season-modal" type="button" data-action="open-season-modal" class="w-full py-3.5 px-4 rounded-2xl btn-primary text-white font-black text-sm">📊 Abrir Resumo da Temporada</button>') +
+
+                lastMatchBox +
+              '</div>';
+
+            var tableRowsHtml = sorted.map(function (row, idx) {
+              var sg = row.gp - row.gc;
+              var sgText = sg > 0 ? ('+' + sg) : String(sg);
+              var isUser = row.clubeId === myClub.id;
+              return (
+                '<tr class="' + (isUser ? 'bg-emerald-500/15 text-white font-extrabold' : 'text-slate-300 border-t border-slate-800/70') + '">' +
+                  '<td class="py-2 pl-2.5 pr-1 text-xs font-bold">' + (idx + 1) + '</td>' +
+                  '<td class="py-2 px-1.5">' +
+                    '<div class="flex items-center gap-2 min-w-0">' +
+                      renderCrest(row, 'w-6 h-6') +
+                      '<span class="text-xs truncate">' + esc(row.nome) + (isUser ? ' (Você)' : '') + '</span>' +
+                    '</div>' +
+                  '</td>' +
+                  '<td class="py-2 px-1 text-center text-xs">' + row.j + '</td>' +
+                  '<td class="py-2 px-1 text-center text-xs">' + sgText + '</td>' +
+                  '<td class="py-2 pl-1 pr-2.5 text-right text-xs font-black text-white">' + row.pts + '</td>' +
+                '</tr>'
+              );
+            }).join('');
+
+            var tableCard =
+              '<div class="card-box rounded-3xl p-4 space-y-2.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<p class="text-xs font-black uppercase tracking-wider text-white">📋 ' + esc(tier.nome) + '</p>' +
+                  '<span class="text-xs font-extrabold text-emerald-400">' + myRank + 'º Lugar</span>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-slate-950/80 border border-slate-800 overflow-x-auto">' +
+                  '<table class="w-full text-left border-collapse">' +
+                    '<thead>' +
+                      '<tr class="text-[10px] font-extrabold uppercase text-slate-400 border-b border-slate-800">' +
+                        '<th class="py-2 pl-2.5 pr-1">#</th>' +
+                        '<th class="py-2 px-1.5">Clube</th>' +
+                        '<th class="py-2 px-1 text-center">J</th>' +
+                        '<th class="py-2 px-1 text-center">SG</th>' +
+                        '<th class="py-2 pl-1 pr-2.5 text-right">PTS</th>' +
+                      '</tr>' +
+                    '</thead>' +
+                    '<tbody>' + tableRowsHtml + '</tbody>' +
+                  '</table>' +
+                '</div>' +
+              '</div>';
+
+            var offersHtml = state.propostas.length
+              ? state.propostas.map(function (p, oIdx) {
+                  return (
+                    '<div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 space-y-2.5">' +
+                      '<div class="flex items-center justify-between gap-2">' +
+                        '<div class="flex items-center gap-2.5 min-w-0">' +
+                          renderCrest(p, 'w-10 h-10') +
+                          '<div class="min-w-0">' +
+                            '<p class="text-xs sm:text-sm font-black text-white truncate">' + esc(p.clubeNome) + '</p>' +
+                            '<p class="text-[10px] text-slate-400 truncate">' + esc(p.leagueName) + ' • ' + esc(p.tierName) + '</p>' +
+                          '</div>' +
+                        '</div>' +
+                        '<div class="text-right shrink-0">' +
+                          '<p class="text-xs font-black text-emerald-400">' + fmtMoney(p.salario) + '/sem</p>' +
+                          '<p class="text-[10px] text-amber-300">Luvas ' + fmtMoney(p.bonus) + '</p>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div class="grid grid-cols-2 gap-2">' +
+                        '<button id="btn-accept-offer-' + oIdx + '" type="button" data-action="accept-offer" data-value="' + esc(p.id) + '" class="py-2 px-3 rounded-xl btn-primary text-white text-xs font-black">Aceitar</button>' +
+                        '<button id="btn-reject-offer-' + oIdx + '" type="button" data-action="reject-offer" data-value="' + esc(p.id) + '" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 text-slate-200 text-xs font-extrabold">Recusar</button>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('')
+              : '<div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-3 text-xs text-slate-400">Nenhuma proposta aberta agora. Jogue partidas ou toque em Buscar Clubes.</div>';
+
+            var transfersCard =
+              '<div class="card-box rounded-3xl p-4 space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<div>' +
+                    '<p class="text-sm font-black text-white">📝 Propostas de Transferência</p>' +
+                    '<p class="text-[11px] text-slate-400">Aceite ou recuse sem troca automática no fim do ano.</p>' +
+                  '</div>' +
+                  '<button id="btn-search-offers" type="button" data-action="search-offers" ' + (state.aposentado ? 'disabled' : '') + ' class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-emerald-300 shrink-0 disabled:opacity-40">' +
+                    'Buscar Clubes' +
+                  '</button>' +
+                '</div>' +
+                '<div class="space-y-2">' + offersHtml + '</div>' +
+              '</div>';
+
+            tabBodyHtml = matchCard + tableCard + transfersCard;
+          } else if (currentTab === 'treino') {
+            var attrList = [
+              { key: 'chute', label: 'Finalização', icon: '🎯', val: state.attrs.chute },
+              { key: 'passe', label: 'Passe', icon: '👟', val: state.attrs.passe },
+              { key: 'drible', label: 'Drible', icon: '⚡', val: state.attrs.drible },
+              { key: 'fisico', label: 'Físico', icon: '💪', val: state.attrs.fisico }
+            ];
+
+            tabBodyHtml =
+              '<div class="card-box rounded-3xl p-4 space-y-3.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<div>' +
+                    '<p class="text-sm font-black text-white">🏋️ Centro de Treinos</p>' +
+                    '<p class="text-[11px] text-slate-400">Custo: 8% Energia e R$ 900 por sessão</p>' +
+                  '</div>' +
+                  '<span class="text-xs font-black text-emerald-400">OVR ' + state.ovr + ' • ' + state.idade + 'a</span>' +
+                '</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                  attrList.map(function (a, aIdx) {
+                    return (
+                      '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">' +
+                        '<div>' +
+                          '<p class="text-xs font-extrabold text-white">' + a.icon + ' ' + a.label + '</p>' +
+                          '<p class="text-lg font-black text-emerald-400">' + a.val + '</p>' +
+                        '</div>' +
+                        '<button id="btn-train-' + aIdx + '" type="button" data-action="train-attr" data-value="' + a.key + '" ' + (state.aposentado ? 'disabled' : '') + ' class="px-3.5 py-2.5 rounded-xl btn-primary text-white text-xs font-black disabled:opacity-40">' +
+                          'Treinar' +
+                        '</button>' +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                  '<button id="btn-train-rest" type="button" data-action="free-rest" ' + (state.aposentado ? 'disabled' : '') + ' class="py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-extrabold disabled:opacity-40">' +
+                    '⚡ Descansar (+' + REST_ENERGY_GAIN + '% • 1x)' +
+                  '</button>' +
+                  '<button id="btn-train-buy-energy" type="button" data-action="buy-energy" ' + (state.aposentado ? 'disabled' : '') + ' class="py-3 px-3 rounded-2xl btn-amber text-slate-950 text-xs sm:text-sm font-black disabled:opacity-40">' +
+                    '🛒 Comprar +' + BUY_ENERGY_GAIN + '% (' + fmtMoney(BUY_ENERGY_COST) + ' • 1x)' +
+                  '</button>' +
+                '</div>' +
+              '</div>';
+          } else if (currentTab === 'carreira') {
+            var histHtml = state.clubeHistorico.map(function (h) {
+              return (
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">' +
+                  '<div class="flex items-center gap-2.5 min-w-0">' +
+                    renderCrest(h, 'w-9 h-9') +
+                    '<div class="min-w-0">' +
+                      '<p class="text-xs font-black text-white truncate">' + esc(h.clubeNome) + '</p>' +
+                      '<p class="text-[10px] text-slate-400 truncate">' + esc(h.ligaNome) + ' • ' + esc(h.escalaoNome) + ' (' + h.idadeIni + '-' + h.idadeFim + 'a)</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="text-right text-xs font-extrabold text-slate-300 shrink-0">' +
+                    h.jogos + ' J • ' + h.golos + ' G' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+            var trophiesHtml = state.trofeus.length
+              ? state.trofeus.map(function (t) {
+                  return '<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs font-extrabold text-amber-200">🏆 ' + esc(t) + '</div>';
+                }).join('')
+              : '<p class="text-xs text-slate-400">Ainda sem troféus conquistados.</p>';
+
+            tabBodyHtml =
+              '<div class="card-box rounded-3xl p-4 space-y-3.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<p class="text-sm font-black text-white">🏆 Resumo da Carreira (' + state.idade + '/37 Anos)</p>' +
+                  '<button id="btn-new-career-tab" type="button" data-action="new-career" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200">Nova Carreira</button>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">' +
+                  '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                    '<p class="text-[10px] text-slate-400">Idade</p>' +
+                    '<p class="text-sm font-black text-white">' + state.idade + ' anos</p>' +
+                  '</div>' +
+                  '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                    '<p class="text-[10px] text-slate-400">Total de Gols</p>' +
+                    '<p class="text-sm font-black text-emerald-400">' + state.totalGols + '</p>' +
+                  '</div>' +
+                  '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                    '<p class="text-[10px] text-slate-400">Pico OVR</p>' +
+                    '<p class="text-sm font-black text-sky-400">' + state.peakOvr + '</p>' +
+                  '</div>' +
+                  '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-2.5">' +
+                    '<p class="text-[10px] text-slate-400">Bolas de Ouro</p>' +
+                    '<p class="text-sm font-black text-amber-400">' + state.bolasDeOuro + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<p class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Galeria de Troféus</p>' +
+                  '<div class="space-y-1.5">' + trophiesHtml + '</div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<p class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Histórico de Clubes</p>' +
+                  '<div class="space-y-2">' + histHtml + '</div>' +
+                '</div>' +
+              '</div>';
+          } else if (currentTab === 'loja') {
+            var cats = ['Todos', 'Chuteiras', 'Recuperação', 'Carreira'];
+            var catButtons = cats.map(function (c, cIdx) {
+              return '<button id="btn-shop-cat-' + cIdx + '" type="button" data-action="shop-cat" data-value="' + esc(c) + '" class="opt-btn ' + (shopFilter === c ? 'is-active' : 'bg-slate-900 border-slate-800 text-slate-300') + ' px-3 py-1.5 rounded-xl border text-xs font-extrabold">' + esc(c) + '</button>';
+            }).join('');
+
+            var filteredItems = SHOP_CATALOG.filter(function (item) {
+              return shopFilter === 'Todos' || item.cat === shopFilter;
+            });
+
+            var itemsHtml = filteredItems.map(function (item, iIdx) {
+              var owned = state.itensComprados.indexOf(item.id) !== -1;
+              return (
+                '<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2.5">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs sm:text-sm font-black text-white truncate">' + esc(item.nome) + '</p>' +
+                    '<p class="text-[11px] text-slate-400">' + esc(item.desc) + '</p>' +
+                    '<p class="text-xs font-black text-amber-300 mt-1">' + fmtMoney(item.preco) + '</p>' +
+                  '</div>' +
+                  '<button id="btn-buy-item-' + iIdx + '" type="button" data-action="buy-item" data-value="' + esc(item.id) + '" ' + ((owned || state.aposentado) ? 'disabled' : '') + ' class="px-3.5 py-2.5 rounded-xl text-xs font-black shrink-0 ' + (owned ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30' : 'btn-primary text-white disabled:opacity-40') + '">' +
+                    (owned ? 'Adquirido' : 'Comprar') +
+                  '</button>' +
+                '</div>'
+              );
+            }).join('');
+
+            tabBodyHtml =
+              '<div class="card-box rounded-3xl p-4 space-y-3.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<p class="text-sm font-black text-white">🛍️ Loja da Carreira</p>' +
+                  '<span class="text-xs font-black text-amber-300">Saldo: ' + fmtMoney(state.saldo) + '</span>' +
+                '</div>' +
+                '<div class="flex flex-wrap gap-1.5">' + catButtons + '</div>' +
+                '<div class="space-y-2">' + itemsHtml + '</div>' +
+              '</div>';
+          }
+
+          root.innerHTML = headerHtml + '<div class="space-y-4">' + tabBodyHtml + '</div>';
+          bindActionButtonsWithin(root);
+
+          var navBtns = document.querySelectorAll('#bottom-nav .nav-tab-btn');
+          for (var n = 0; n < navBtns.length; n++) {
+            var nb = navBtns[n];
+            if (nb.getAttribute('data-value') === currentTab) {
+              nb.classList.add('bg-emerald-500/15', 'text-emerald-400', 'font-extrabold', 'border', 'border-emerald-500/30');
+              nb.classList.remove('text-slate-400', 'font-bold');
+            } else {
+              nb.classList.remove('bg-emerald-500/15', 'text-emerald-400', 'font-extrabold', 'border', 'border-emerald-500/30');
+              nb.classList.add('text-slate-400', 'font-bold');
+            }
+          }
+
+          ensureRechargeTimer();
+        }
+
+        // =====================================================================
+        // DESPACHO CENTRALIZADO DE AÇÕES
+        // =====================================================================
+        function handleAction(action, value) {
+          if (action === 'dismiss-diag') {
+            var dBanner = document.getElementById('diag-banner');
+            if (dBanner) dBanner.classList.add('hidden');
+            return;
+          }
+
+          if (action === 'open-settings') {
+            openSettingsModal();
+            return;
+          }
+
+          if (action === 'close-settings') {
+            SFX.click();
+            closeModalOverlay();
+            return;
+          }
+
+          if (action === 'toggle-sfx-cfg') {
+            audioSettings.sfxEnabled = !audioSettings.sfxEnabled;
+            SFX.syncVolumes();
+            if (audioSettings.sfxEnabled) SFX.click();
+            openSettingsModal();
+            return;
+          }
+
+          if (action === 'toggle-audio-quick') {
+            SFX.unlock();
+            var isMutedNow = SFX.toggleQuickMute();
+            if (!isMutedNow) SFX.click();
+            showBanner(isMutedNow ? 'Áudio silenciado' : 'Efeitos sonoros ligados', 'info');
+            return;
+          }
+
+          if (action === 'rand-name') {
+            SFX.click();
+            var sampleNames = [
+              'Lucas Almeida', 'Rafael Mendes', 'Gabriel Costa', 'Matheus Rocha',
+              'Henrique Silva', 'Bruno Carvalho', 'Diogo Ferreira', 'Tiago Alves',
+              'Pedro Oliveira', 'Vitor Souza'
+            ];
+            var picked = pickRandom(sampleNames);
+            createCfg.nome = picked;
+            var inp = document.getElementById('inp-player-name');
+            if (inp) inp.value = picked;
+            showBanner('Nome sorteado: ' + picked, 'info');
+            return;
+          }
+
+          if (action === 'select-pos') {
+            SFX.click();
+            createCfg.pos = value || 'Atacante';
+            syncCreateSelectionUI();
+            return;
+          }
+
+          if (action === 'select-league') {
+            SFX.click();
+            createCfg.leagueId = value || 'BR';
+            var tierObj = getTierObj(createCfg.leagueId, createCfg.tierKey);
+            createCfg.clubId = tierObj.clubes[0].id;
+            refreshCreationPreview();
+            return;
+          }
+
+          if (action === 'select-tier') {
+            SFX.click();
+            createCfg.tierKey = value || 'varzea';
+            var tObj = getTierObj(createCfg.leagueId, createCfg.tierKey);
+            createCfg.clubId = tObj.clubes[0].id;
+            refreshCreationPreview();
+            return;
+          }
+
+          if (action === 'select-club') {
+            SFX.click();
+            var chosen = getClubStrictlyInTier(createCfg.leagueId, createCfg.tierKey, value);
+            createCfg.clubId = chosen.id;
+            refreshCreationPreview();
+            return;
+          }
+
+          if (action === 'launch-career') {
+            var nameInp = document.getElementById('inp-player-name');
+            var natSel = document.getElementById('sel-nationality');
+            var finalName = (nameInp && nameInp.value ? nameInp.value.trim() : '') || 'Lucas Almeida';
+            var finalNat = (natSel && natSel.value) || 'Brasil';
+            var validClub = getClubStrictlyInTier(createCfg.leagueId, createCfg.tierKey, createCfg.clubId);
+
+            startCareer({
+              nome: finalName,
+              pos: createCfg.pos,
+              pais: finalNat,
+              leagueId: createCfg.leagueId,
+              tierKey: createCfg.tierKey,
+              clubId: validClub.id
+            });
+            return;
+          }
+
+          if (action === 'switch-tab') {
+            SFX.click();
+            currentTab = value || 'jogar';
+            renderGameScreen();
+            if (typeof window.scrollTo === 'function') {
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            return;
+          }
+
+          if (action === 'set-intensity') {
+            SFX.click();
+            matchIntensity = value || 'normal';
+            renderGameScreen();
+            return;
+          }
+
+          if (action === 'play-match') {
+            playMatch();
+            return;
+          }
+
+          if (action === 'free-rest') {
+            triggerFreeRest();
+            return;
+          }
+
+          if (action === 'buy-energy') {
+            buyEnergyBoost();
+            return;
+          }
+
+          if (action === 'train-attr') {
+            runTraining(value);
+            return;
+          }
+
+          if (action === 'search-offers') {
+            generateTransferOffer(true);
+            renderGameScreen();
+            return;
+          }
+
+          if (action === 'accept-offer') {
+            acceptTransferOffer(value);
+            return;
+          }
+
+          if (action === 'reject-offer') {
+            rejectTransferOffer(value);
+            return;
+          }
+
+          if (action === 'open-season-modal') {
+            SFX.click();
+            openSeasonSummaryModal();
+            return;
+          }
+
+          if (action === 'advance-next-year') {
+            advanceToNextYear();
+            return;
+          }
+
+          if (action === 'open-retirement') {
+            openRetirementModal();
+            return;
+          }
+
+          if (action === 'close-modal') {
+            SFX.click();
+            closeModalOverlay();
+            return;
+          }
+
+          if (action === 'new-career') {
+            SFX.click();
+            if (cooldownInterval) {
+              clearInterval(cooldownInterval);
+              cooldownInterval = null;
+            }
+            state = null;
+            closeModalOverlay();
+            var gEl = document.getElementById('screen-game');
+            var nEl = document.getElementById('bottom-nav');
+            var cEl = document.getElementById('screen-create');
+            if (gEl) gEl.classList.add('hidden');
+            if (nEl) nEl.classList.add('hidden');
+            if (cEl) cEl.classList.remove('hidden');
+            refreshCreationPreview();
+            if (typeof window.scrollTo === 'function') {
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            return;
+          }
+
+          if (action === 'shop-cat') {
+            SFX.click();
+            shopFilter = value || 'Todos';
+            renderGameScreen();
+            return;
+          }
+
+          if (action === 'buy-item') {
+            if (!state || state.aposentado) return;
+            var shopItem = SHOP_CATALOG.find(function (it) { return it.id === value; });
+            if (!shopItem) return;
+            if (state.itensComprados.indexOf(shopItem.id) !== -1) {
+              showBanner('Você já possui este item.', 'info');
+              return;
+            }
+            if (state.saldo < shopItem.preco) {
+              SFX.warn();
+              showBanner('Saldo insuficiente para ' + shopItem.nome + '.', 'danger');
+              return;
+            }
+
+            state.saldo -= shopItem.preco;
+            state.itensComprados.push(shopItem.id);
+
+            if (shopItem.bonus) {
+              if (shopItem.bonus.chute) state.attrs.chute = clamp(state.attrs.chute + shopItem.bonus.chute, 40, 99);
+              if (shopItem.bonus.passe) state.attrs.passe = clamp(state.attrs.passe + shopItem.bonus.passe, 40, 99);
+              if (shopItem.bonus.drible) state.attrs.drible = clamp(state.attrs.drible + shopItem.bonus.drible, 40, 99);
+              if (shopItem.bonus.fisico) state.attrs.fisico = clamp(state.attrs.fisico + shopItem.bonus.fisico, 40, 99);
+            }
+            if (shopItem.energy) {
+              state.energia = clamp(state.energia + shopItem.energy, 0, 100);
+            }
+            if (shopItem.fans) {
+              state.seguidores += shopItem.fans;
+            }
+
+            var tObj = getTierObj(state.leagueId, state.tierKey);
+            state.ovr = computeOvr(state.attrs, state.idade);
+            if (state.ovr > state.peakOvr) state.peakOvr = state.ovr;
+            state.valorMercado = calcMarketValue(state.ovr, state.idade, tObj.elite);
+            if (state.valorMercado > state.maxValorMercado) state.maxValorMercado = state.valorMercado;
+
+            SFX.trophy();
+            showBanner('Você comprou ' + shopItem.nome + '!', 'success');
+            renderGameScreen();
+          }
+        }
+
+        // =====================================================================
+        // OUVINTES DIRETOS EM CADA BOTÃO + DELEGAÇÃO DE REFORÇO
+        // =====================================================================
+        function invokeButtonSafely(btn) {
+          if (!btn || btn.disabled) return;
+          var now = Date.now();
+          var lastFire = Number(btn.getAttribute('data-last-fire') || 0);
+          if (now - lastFire < 120) return;
+          btn.setAttribute('data-last-fire', String(now));
+          SFX.unlock();
+          handleAction(btn.getAttribute('data-action'), btn.getAttribute('data-value'));
+        }
+
+        function bindActionButtonsWithin(container) {
+          var scope = container || document;
+          var buttons = scope.querySelectorAll('button[data-action]');
+          for (var i = 0; i < buttons.length; i++) {
+            var btn = buttons[i];
+            if (btn.getAttribute('data-direct-bound') === '1') continue;
+            btn.setAttribute('data-direct-bound', '1');
+
+            btn.addEventListener('touchend', function (ev) {
+              if (ev.changedTouches && ev.changedTouches.length > 0) {
+                var touch = ev.changedTouches[0];
+                var startY = Number(this.getAttribute('data-touch-start-y') || touch.clientY);
+                if (Math.abs(touch.clientY - startY) > 14) return;
+              }
+              invokeButtonSafely(this);
+            }, { passive: true });
+
+            btn.addEventListener('touchstart', function (ev) {
+              if (ev.touches && ev.touches.length > 0) {
+                this.setAttribute('data-touch-start-y', String(ev.touches[0].clientY));
+              }
+            }, { passive: true });
+
+            btn.addEventListener('click', function () {
+              invokeButtonSafely(this);
+            });
+          }
+        }
+
+        function resolveActionButton(target) {
+          if (!target) return null;
+          if (typeof target.closest === 'function') {
+            return target.closest('button[data-action]');
+          }
+          var node = target;
+          while (node && node !== document) {
+            if (node.tagName === 'BUTTON' && node.getAttribute && node.getAttribute('data-action')) {
+              return node;
+            }
+            node = node.parentNode;
+          }
+          return null;
+        }
+
+        document.addEventListener('click', function (ev) {
+          var btn = resolveActionButton(ev.target);
+          if (btn) invokeButtonSafely(btn);
+        });
+
+        bindActionButtonsWithin(document);
+
+        var nameInput = document.getElementById('inp-player-name');
+        if (nameInput) {
+          nameInput.addEventListener('input', function () {
+            createCfg.nome = nameInput.value;
+          });
+        }
+
+        syncAudioButtons();
+        refreshCreationPreview();
+      })();
+    } catch (bootErr) {
+      showDiagnostic(bootErr && bootErr.message ? bootErr.message : String(bootErr));
+    }
+  </script>
+</body>
+</html>
